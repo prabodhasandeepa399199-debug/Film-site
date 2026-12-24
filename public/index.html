@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Film Reviews</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141414;--surface:#1F1F1F;--field:#2F2F2F;--ink:#fff;--muted:#B3B3B3;--red:#E50914;--gold:#F5C518;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Outfit,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.55}
+main{max-width:780px;margin:0 auto;padding:28px 18px 64px}
+h1,h2,.film,.stub{font-family:Outfit,"Segoe UI",sans-serif;font-weight:400}
+h1{color:var(--red);font-size:clamp(2.6rem,9vw,4rem);line-height:1;margin:0 0 6px;letter-spacing:.04em}
+.sub{color:var(--muted);margin:0 0 26px}
+h2{font-size:1.7rem;letter-spacing:.05em;margin:0 0 12px}
+form{background:var(--surface);border-radius:6px;padding:20px;display:grid;gap:14px;margin-bottom:36px}
+label{font-size:.9rem;font-weight:500;display:grid;gap:6px;color:var(--muted)}
+input[type=text],textarea{font:inherit;color:var(--ink);background:var(--field);border:1px solid transparent;border-radius:4px;padding:11px 12px;width:100%}
+textarea{min-height:100px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.find{position:relative}
+.sugg{list-style:none;margin:4px 0 0;padding:0;background:var(--field);border-radius:4px;position:absolute;left:0;right:0;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.5);max-height:360px;overflow:auto}
+.sugg[hidden],.chosen[hidden]{display:none}
+.sugg li button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border-radius:0;padding:8px 12px;color:var(--ink);font-weight:500}
+.sugg li button:hover{background:#3d3d3d;filter:none}
+.sugg img,.sugg .nop{width:40px;height:60px;object-fit:cover;border-radius:3px;background:#444;flex:none}
+.sugg small{color:var(--muted);font-weight:400;display:block}
+.chosen{display:flex;gap:12px;align-items:center}
+.chosen img{width:60px;height:90px;object-fit:cover;border-radius:4px;background:var(--field);flex:none}
+.chosen>div{min-width:0}
+.desc{color:var(--muted);font-size:.88rem;margin:0 0 8px}
+.chosen .desc{margin:4px 0 0}
+.cats{border:0;margin:0;padding:0;min-width:0}
+.cats legend{font-size:.9rem;font-weight:500;color:var(--muted);padding:0;margin-bottom:6px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{position:relative;display:inline-block}
+.pill input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
+.pill span{display:inline-block;background:var(--field);color:var(--ink);border-radius:999px;padding:7px 14px;font-weight:500;font-size:.92rem}
+.pill input:checked+span{background:var(--red);color:#fff}
+.pill.gold input:checked+span{background:var(--gold);color:#1a1300;font-weight:700}
+.pill input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.rate{display:flex;align-items:center;gap:14px}
+.rate input{accent-color:var(--red);width:100%}
+.rate output{min-width:3.6em;text-align:right;font-family:Outfit,"Segoe UI",sans-serif;font-size:2rem;line-height:1}
+button{font:inherit;cursor:pointer;border:0;border-radius:4px;padding:11px 22px;font-weight:700;background:var(--red);color:#fff}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.6;cursor:default}
+.ghost{background:none;color:var(--muted);padding:6px 8px;font-weight:500;font-size:.9rem}
+.ghost:hover{color:var(--ink);filter:none}
+.card{display:grid;grid-template-columns:120px 1fr;background:var(--surface);border-radius:6px;margin-bottom:18px;overflow:hidden}
+.card.mind{box-shadow:0 0 0 2px var(--gold),0 0 28px rgba(245,197,24,.28);background:linear-gradient(135deg,#2a2410,var(--surface) 55%)}
+.card.mind>.body>.top .stub{background:var(--gold);color:#1a1300}
+.poster{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;display:block;background:var(--field);align-self:start}
+.ph{display:flex;align-items:center;justify-content:center;aspect-ratio:2/3;align-self:start;background:var(--field);color:var(--red);font-family:Outfit,"Segoe UI",sans-serif;font-size:3.4rem}
+.body{padding:14px 18px;min-width:0}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.film{font-size:1.9rem;margin:0;line-height:1.05;letter-spacing:.03em}
+.stub{background:var(--red);color:#fff;border-radius:4px;padding:4px 10px 2px;font-size:1.6rem;line-height:1.1;white-space:nowrap;flex:none}
+.stub small{font-size:.9rem;opacity:.85}
+.meta{color:var(--muted);font-size:.85rem;margin:2px 0 10px}
+.revs{display:grid;gap:8px;margin:10px 0 6px}
+.rev{background:var(--field);border-radius:4px;padding:9px 12px}
+.rev.gold{box-shadow:inset 3px 0 0 var(--gold)}
+.rh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.9rem}
+.rs{margin-left:auto;font-family:Outfit,"Segoe UI",sans-serif;font-size:1.3rem;letter-spacing:.03em}
+.badge{display:inline-block;background:#444;color:var(--ink);border-radius:999px;padding:1px 9px;font-size:.78rem;font-weight:500}
+.badge.gold{background:var(--gold);color:#1a1300;font-weight:700}
+.rt{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.rd{color:var(--muted);font-size:.78rem}
+.empty{color:var(--muted);text-align:center;padding:30px 0}
+.note{color:var(--muted);font-size:.82rem;margin-top:30px}
+#msg,#setup{color:#ff6b6b;font-size:.9rem;margin:0;min-height:1.2em}
+[hidden]{display:none!important}
+#bg{position:fixed;inset:0;z-index:-2;overflow:hidden;background:#000}
+#bg iframe{position:absolute;top:50%;left:50%;width:max(100vw,177.78vh);height:max(56.25vw,100vh);transform:translate(-50%,-50%);border:0;pointer-events:none;opacity:0;transition:opacity 1.2s}
+#bg iframe.on{opacity:.55}
+.shade{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(20,20,20,.5),rgba(20,20,20,.82) 55%,#141414)}
+.bgctl{position:fixed;right:12px;bottom:12px;z-index:20;display:flex;gap:6px;align-items:center;background:rgba(0,0,0,.7);padding:5px;border-radius:999px;max-width:calc(100vw - 24px)}
+.bgctl button{padding:6px 12px;font-size:.8rem;background:#333;color:#fff;border-radius:999px}
+.bgctl span{color:var(--muted);font-size:.78rem;padding:0 8px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:480px){.bgctl span{display:none}}
+.who{margin:0;color:var(--muted);font-size:.9rem}.who b{color:var(--ink)}
+@media(max-width:480px){.card{grid-template-columns:92px 1fr}.film{font-size:1.5rem}}
+
+/* ---- Cinejoy-style theme ---- */
+:root{--bg:#08090a;--surface:rgba(22,24,26,.86);--field:#22252a;--muted:#a7adb4;--red:#95FF50;--gold:#F5C518;--zoom:1.4}
+h1,h2,.film,.stub{font-weight:800;letter-spacing:-.02em}
+main{max-width:920px;padding-top:0}
+header{min-height:58vh;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 0 8px}
+h1{color:#fff;font-size:clamp(2.8rem,9vw,5rem);text-shadow:0 4px 24px rgba(0,0,0,.7)}
+header .sub{color:#e4e7ea;max-width:46ch;text-shadow:0 2px 8px #000}
+h2{letter-spacing:-.01em}
+form,.card{border-radius:18px;border:1px solid rgba(255,255,255,.08)}
+input[type=text],textarea{border-radius:12px}
+.sugg,.rev{border-radius:12px}
+button{border-radius:999px}
+button:not(.ghost):not(.sugg button),.pill input:checked+span,.stub{color:#081200}
+.bgctl button{color:#fff!important}
+.sugg li button{color:#fff!important;border-radius:0}
+.pill.gold input:checked+span{color:#1a1300}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline-color:var(--red)}
+.stub{border-radius:999px;padding:4px 12px}
+.poster,.ph{border-radius:12px;margin:10px 0 10px 10px;width:calc(100% - 10px)}
+#bg iframe{transform:translate(-50%,-50%) scale(var(--zoom))}
+#bg iframe.on{opacity:.8}
+.shade{background:linear-gradient(90deg,rgba(8,9,10,.65),transparent 70%),linear-gradient(180deg,rgba(8,9,10,.1),rgba(8,9,10,.55) 50%,var(--bg) 92%)}
+@media(max-width:480px){header{min-height:46vh}:root{--zoom:1.25}}
+
+/* ---- streaming layout ---- */
+.nav{position:sticky;top:0;z-index:15;display:flex;gap:6px;align-items:center;overflow-x:auto;padding:calc(10px + env(safe-area-inset-top,0px)) 4vw 10px;background:rgba(8,9,10,.88)}
+.nav b{color:var(--red);font-size:1.3rem;margin-right:auto;white-space:nowrap}
+.nav button{background:none;color:#fff!important;padding:7px 14px;white-space:nowrap}
+.nav button[aria-pressed=true]{background:var(--red);color:#081200!important}
+@media(max-width:600px){.nav b{display:none}}
+main{max-width:none;padding:0 4vw 80px;scroll-margin-top:70px}
+header{min-height:66vh;max-width:640px}
+#hdesc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#hadd{background:rgba(255,255,255,.18);color:#fff!important}
+#mine h2,#rows h2{margin:26px 0 10px}
+.strip{display:flex;gap:12px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x proximity}
+.strip .tile{flex:0 0 clamp(120px,14vw,190px);padding:0;background:none;color:#fff!important;text-align:left;border-radius:12px;scroll-snap-align:start;font-weight:500}
+.tile img,.tile i{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:var(--field)}
+.tile span{display:block;margin-top:6px;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+form,#list,main>h2,.note,#setup{max-width:920px;margin-left:auto;margin-right:auto}
+form{margin-top:40px;scroll-margin-top:80px}
+body[data-tab=movie] section[data-t=tv],body[data-tab=tv] section[data-t=movie],body[data-tab=movie] #mine,body[data-tab=tv] #mine,body[data-tab=rev] #rows{display:none}
+/* reviews first */
+header{min-height:0;padding:48px 0 8px;max-width:920px;margin:0 auto}
+form{margin-top:16px}
+#mine{max-width:920px;margin:0 auto}
+/* full width, left aligned */
+main{max-width:none;padding:0 24px 80px}
+header,form,#list,#mine,main>h2,.note,#setup{max-width:none;margin-left:0;margin-right:0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start;margin-top:16px}
+form{margin:0}
+.side{min-width:0}
+@media(min-width:900px){.cols{grid-template-columns:minmax(380px,2fr) minmax(0,3fr)}}
+.bgctl{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}
+/* left column, preview on the right */
+@media(min-width:900px){
+.cols{grid-template-columns:minmax(0,1fr)}
+main>header,.cols,main>.note,#setup{max-width:560px}
+#bg iframe{left:68%}
+#bg iframe.on{opacity:1}
+.shade{background:linear-gradient(90deg,#000 0,rgba(0,0,0,.94) 28%,rgba(0,0,0,.6) 45%,transparent 70%)}
+}
+.watch{display:inline-block;background:var(--red);color:#081200;font-weight:700;text-decoration:none;border-radius:999px;padding:8px 18px;margin-top:8px}
+.watch.off{background:var(--field);color:var(--muted);cursor:default}
+.tools{display:flex;gap:8px;margin-bottom:14px}
+select{font:inherit;background:var(--field);color:var(--ink);border:0;border-radius:12px;padding:10px}
+#top ol{margin:0 0 20px;padding-left:22px}
+.card{scroll-margin-top:60px}
+.tile em{display:block;font-style:normal;font-weight:700;font-size:.85rem;color:var(--gold)}
+.strip .tile{align-self:flex-start}
+.tile small{display:block;color:var(--muted);font-size:.8rem}
+.card .poster,.card .ph,.card .film{cursor:pointer}
+#back,.more{display:none}
+body.one #back{display:inline-block}
+body.one .card.pickd{display:block!important;margin-top:8px}
+body.one .pickd .poster,body.one .pickd .ph{width:min(240px,70%);margin:16px auto 0}
+body.one .more{display:block;font-size:.92rem}
+body:not(.showauth) #auth{display:none!important}
+#acct{position:fixed;z-index:16;top:calc(12px + env(safe-area-inset-top,0px));right:12px;padding:9px 18px}
+.bgctl{top:calc(62px + env(safe-area-inset-top,0px))}
+#genres{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#genres button{padding:6px 14px}
+#genres button[aria-pressed=false]{background:var(--field);color:var(--ink)!important}
+body.one #genres{display:none}
+#amsg{color:#ff6b6b;margin:0;font-size:.9rem}
+input[type=email],input[type=password]{font:inherit;color:var(--ink);background:var(--field);border:0;border-radius:12px;padding:11px 12px;width:100%}
+/* ---- CHRISTMAS START (delete down to CHRISTMAS END after the season) ---- */
+body.xmas{--red:#ff5254;--gold:#ffd166}
+body.xmas h1{color:#fff;text-shadow:0 0 18px rgba(255,82,84,.8)}
+body.xmas h1{font-size:clamp(2.4rem,8vw,4.4rem)!important}
+body.xmas h1::after{content:"\00a0\1F384";font-size:.6em}
+body.xmas h2{color:var(--gold)}
+body.xmas form, body.xmas .card{border-color:rgba(46,160,90,.6)}
+body.xmas #go, body.xmas #ago{background:#ff5254}
+body.xmas .pill input:checked+span, body.xmas .nav b{background:#2ea05a;color:#fff}
+body.xmas #genres button[aria-pressed=true], body.xmas #acct{background:#2ea05a;color:#fff!important}
+body.xmas::before{content:"";position:fixed;inset:0 0 auto;height:14px;z-index:14;pointer-events:none;
+  background:radial-gradient(circle at 12px 7px,#ff5254 5px,transparent 6px) 0 0/96px 14px,radial-gradient(circle at 36px 7px,#ffd166 5px,transparent 6px) 0 0/96px 14px,radial-gradient(circle at 60px 7px,#2ea05a 5px,transparent 6px) 0 0/96px 14px,radial-gradient(circle at 84px 7px,#4dabf7 5px,transparent 6px) 0 0/96px 14px;
+  animation:twinkle 1.4s ease-in-out infinite alternate}
+body.xmas::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.7;
+  background-image:radial-gradient(circle,#fff 2px,transparent 3px),radial-gradient(circle,#fff 1.5px,transparent 2px),radial-gradient(circle,#fff 1px,transparent 2px);
+  background-size:230px 230px,170px 170px,110px 110px;
+  background-position:20px 0,80px 40px,10px 70px;
+  animation:snow 12s linear infinite}
+@keyframes snow{to{background-position:20px 690px,80px 550px,10px 400px}}
+@keyframes twinkle{from{opacity:.5}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){body.xmas::before{animation:none}body.xmas::after{display:none}}
+/* snow gathered on top of the boxes (falling snow stays behind them) */
+body.xmas form, body.xmas .card{position:relative}
+body.xmas form, body.xmas .card:not(.mind){background:#16181a}
+body.xmas form::before, body.xmas .card::before{border-radius:14px}
+body.xmas .card{overflow:visible;margin-bottom:30px}
+body.xmas form::before, body.xmas .card::before{content:"";position:absolute;left:12px;right:12px;top:-11px;height:24px;pointer-events:none;
+  background:radial-gradient(ellipse 24px 10px at 50% 100%,#fff 96%,transparent) 0 0/42px 10px repeat-x,
+    radial-gradient(ellipse 18px 9px at 50% 100%,#fff 96%,transparent) 17px 2px/67px 10px repeat-x,
+    linear-gradient(#fff,#fff) 0 9px/100% 6px no-repeat,
+    radial-gradient(ellipse 7px 9px at 50% 0,#fff 96%,transparent) 8px 14px/58px 10px repeat-x;
+  filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+/* ---- CHRISTMAS END ---- */
+.chip{background:var(--field);color:var(--ink)!important;padding:4px 12px;margin:3px 4px 3px 0;font-size:.85rem;font-weight:500}
+body:not(.one) #rel{display:none}
+/* equal sizes and See more */
+.card .desc,.card .rt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:1.5;min-height:4.5em}
+.card .rt{-webkit-line-clamp:2;min-height:3em}
+.card .desc.open,.card .rt.open{-webkit-line-clamp:unset}
+.seemore{background:none!important;color:var(--gold)!important;padding:0;margin:0 0 8px}
+body:not(.one) .card .top>.film{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not(.one) .card .rev:nth-child(n+2){display:none}
+.strip .tile{min-width:0}
+.tile span,.tile small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* film details as a popup in front of the list */
+body.one{overflow:hidden}
+body.one .card.pickd{display:block!important;position:fixed!important;z-index:17;top:64px;bottom:16px;left:50%;transform:translateX(-50%);width:min(680px,calc(100vw - 24px));margin:0;overflow:auto;background:#16181a;box-shadow:0 0 0 100vmax rgba(0,0,0,.78)}
+body.one .card.pickd::before{display:none}
+body.one #back{position:fixed;z-index:18;top:14px;left:50%;transform:translateX(-50%);background:var(--field);margin:0}
+body.one #acct,body.one .bgctl{display:none}
+body.one #rel{padding:0 14px 14px}
+/* form beside a free right side first, then a full-width grid of reviews */
+@media(min-width:900px){
+.cols,main>.note{max-width:none}
+.cols>form,.cols>#auth{max-width:560px}
+.side{margin-top:24px}
+#list{max-width:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 18px;align-items:stretch;padding-top:12px}
+#list>.card{margin:0;grid-template-columns:110px minmax(0,1fr);align-content:start}
+#list>.empty{grid-column:1/-1}
+}
+@media(min-width:1500px){#list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#kind{display:flex;gap:8px;margin:0 0 14px}
+#kind button{padding:10px 24px;font-size:1.05rem}
+#kind button[aria-pressed=false]{background:var(--field);color:var(--ink)!important}
+body.one #kind{display:none}
+/* small poster tiles; full details open on click */
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tile,150px),1fr));gap:26px 14px;align-items:stretch;padding-top:12px}
+@media(min-width:1500px){#list{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+#list>.empty{grid-column:1/-1}
+#list>.card:not(.pickd){display:flex;flex-direction:column;margin:0;border-radius:14px;cursor:pointer}
+#list>.card:not(.pickd) .poster,#list>.card:not(.pickd) .ph{width:calc(100% - 12px);margin:6px auto 0;aspect-ratio:2/3;height:auto;min-height:0;object-fit:cover;border-radius:10px}
+#list>.card:not(.pickd) .ph{display:flex;align-items:center;justify-content:center}
+#list>.card:not(.pickd) .body{padding:8px 10px 10px;min-width:0}
+#list>.card:not(.pickd) .top{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#list>.card:not(.pickd) .film{font-size:1rem;margin:0;max-width:100%;flex:none}
+#list>.card:not(.pickd) .stub{font-size:.95rem;padding:2px 10px}
+#list>.card:not(.pickd) .meta{font-size:.75rem;margin:6px 0 0}
+#list>.card:not(.pickd) :is(.desc,.seemore,.revs,.watch,.ghost){display:none}
+/* phone */
+@media(max-width:600px){
+main{padding-left:14px;padding-right:14px}
+header{padding-top:66px!important}
+#acct{padding:7px 14px;font-size:.9rem;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bgctl{top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;right:10px}
+.bgctl span{display:none}
+input,select,textarea{font-size:16px!important}
+#genres,#top ol{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding:0 0 6px;scrollbar-width:none}
+#genres button{flex:none}
+#top ol{list-style:none;margin-bottom:14px}
+#top li{flex:none}
+#top li button{background:var(--field);padding:7px 14px;white-space:nowrap}
+#kind button{flex:1}
+.tools input{min-width:0;flex:1}
+#list{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 10px}
+body.one .card.pickd{top:56px!important;bottom:8px!important}
+body.one .pickd .poster,body.one .pickd .ph{width:150px!important}
+body.one #back{top:10px}
+}
+/* new release toast */
+#toast{position:fixed;z-index:17;top:calc(124px + env(safe-area-inset-top,0px));right:20px;display:flex;align-items:center;gap:12px;max-width:min(480px,calc(100vw - 40px));padding:10px 12px;border-radius:18px;background:rgba(28,22,24,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px rgba(0,0,0,.5);animation:toastin .5s ease-out}
+#toast img{width:40px;height:54px;object-fit:cover;border-radius:8px;flex:none}
+#toast div{display:flex;flex-direction:column;min-width:0;flex:1}
+#toast b{font-size:.95rem}
+#toast span{font-size:.88rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toast .trail{flex:none;background:#fff;color:#111;font-weight:700;text-decoration:none;border-radius:999px;padding:9px 18px}
+#toast button{flex:none;background:none;color:#fff!important;padding:4px 8px;font-size:1.3rem}
+@keyframes toastin{from{opacity:0;transform:translateY(-14px)}}
+@media(max-width:600px){#toast{top:auto;bottom:calc(62px + env(safe-area-inset-bottom,0px));left:12px;right:12px;max-width:none}}
+@media(prefers-reduced-motion:reduce){#toast{animation:none}}
+body.one #toast{display:none}
+/* menu and settings */
+#menu{position:fixed;z-index:30;top:calc(58px + env(safe-area-inset-top,0px));right:12px;min-width:190px;padding:8px;border-radius:16px;background:rgba(30,26,28,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 34px rgba(0,0,0,.55);display:flex;flex-direction:column}
+#menu[hidden]{display:none}
+#menu button{background:none;color:#fff!important;text-align:left;border-radius:10px;padding:11px 14px}
+#menu button:hover,#menu button:focus-visible{background:rgba(255,255,255,.1)}
+#settings{position:fixed;inset:0;z-index:40;overflow-y:auto;background:rgba(6,7,8,.94);padding:16px}
+#settings[hidden]{display:none}
+body.sopen{overflow:hidden}
+.sbox{max-width:680px;margin:0 auto;padding-bottom:60px}
+.sec{scroll-margin-top:70px}
+.shead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:rgba(6,7,8,.94);padding:8px 0;z-index:1}
+body .shead h1{margin:0;font-size:2rem!important}
+body .shead h1::after{content:none!important}
+.sec{background:#16181a;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px 18px;margin:14px 0}
+.sec h2{margin:0 0 2px;font-size:1.15rem}
+.sec .sm{color:var(--muted);font-size:.88rem;margin:0 0 10px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid rgba(255,255,255,.08)}
+.srow small{display:block;color:var(--muted);margin-top:2px}
+.sec label{display:block;margin:8px 0}
+.sec input[type=text],.sec input[type=password]{font:inherit;font-size:16px;width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:0;border-radius:12px;background:var(--field);color:var(--ink)}
+.sec select{max-width:48%}
+.ava{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.ava button{font-size:1.4rem;padding:6px 10px;background:var(--field)}
+.ava button[aria-pressed=true]{outline:2px solid var(--red)}
+.sw{position:relative;flex:none}
+.sw input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sw i{display:block;width:46px;height:26px;border-radius:999px;background:#444;transition:.2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+i{background:var(--red)}
+.sw input:checked+i::after{transform:translateX(20px)}
+.sw input:focus-visible+i{outline:2px solid #fff}
+#smsg{color:var(--gold);min-height:1.2em;margin:8px 0 0}
+body.calm *,body.calm *::before,body.calm *::after{animation:none!important}
+body.calm.xmas::after{display:none}
+/* points */
+.big{font-size:1.6rem}
+.lvl{background:var(--red);color:#081200;border-radius:999px;padding:3px 12px;font-weight:700;margin-left:8px}
+.bar{height:8px;border-radius:99px;background:#333;margin:10px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red)}
+.sec h2.sub{margin-top:18px}
+#board ol{margin:6px 0 0;padding-left:24px}
+#board li{padding:6px 0}
+#board li::marker{color:var(--gold);font-weight:700}
+#board li{display:list-item}
+#board li>span{display:inline-block;width:calc(100% - 70px)}
+#board li>b{float:right}
+/* leaderboard */
+#lb{position:fixed;inset:0;z-index:40;overflow-y:auto;background:rgba(6,7,8,.94);padding:16px}
+#lb[hidden]{display:none}
+#kind #lbopen{margin-left:auto}
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:flex;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid rgba(255,255,255,.08);border-radius:10px}
+.rank li:first-child{border-top:0}
+.rank li.me{background:rgba(255,255,255,.08)}
+.rank .n{width:32px;text-align:center;font-weight:700;color:var(--gold)}
+.rank .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvl.s{font-size:.75rem;padding:2px 10px;margin:0}
+.pb{color:var(--gold);font-size:.78rem;margin-left:8px}
+@media(max-width:480px){.rank .lvl{display:none}}
+/* v2 */
+.ov{position:fixed;inset:0;z-index:45;overflow-y:auto;background:rgba(6,7,8,.95);padding:16px}
+.ov[hidden]{display:none}
+.ov textarea,.ov select,.ov input[type=password]{font:inherit;font-size:16px;width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:0;border-radius:12px;background:var(--field);color:var(--ink)}
+.ov input[type=range]{width:100%;accent-color:var(--red)}
+.ra{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rb{background:var(--field);color:var(--muted)!important;font-size:.78rem;padding:4px 12px}
+.rb[aria-pressed=true]{background:var(--red);color:#081200!important}
+.rb[disabled]{opacity:.6}
+#list>.card:not(.pickd) .ra{display:none}
+.flash{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:60;background:#222;color:#fff;padding:10px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:90vw}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.ac{background:var(--field);border-radius:12px;padding:10px;opacity:.45;filter:grayscale(1)}
+.ac.on{opacity:1;filter:none;outline:1px solid var(--red)}
+.ac span{font-size:1.6rem}
+.ac b,.ac small{display:block}
+.ac small{color:var(--muted);font-size:.74rem}
+.lbtabs{display:flex;gap:8px;margin:0 0 10px}
+.lbtabs button{padding:6px 16px}
+.lbtabs button[aria-pressed=false]{background:var(--field);color:var(--ink)!important}
+/* ---- polish ---- */
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#3a3d42 transparent}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#bar{position:fixed;inset:0 0 auto;height:calc(56px + env(safe-area-inset-top,0px));z-index:13;pointer-events:none;background:linear-gradient(rgba(8,9,10,.82),rgba(8,9,10,.55) 70%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
+button{transition:transform .15s,filter .15s,background-color .15s}
+button:not(:disabled):hover{filter:brightness(1.12)}
+button:not(:disabled):active{transform:scale(.97)}
+input:focus,textarea:focus,select:focus{outline:none;box-shadow:0 0 0 2px var(--red)}
+label{font-weight:600;color:#cfd3d8}
+form h2,.sec h2{letter-spacing:-.01em}
+/* tiles: no snow on small posters, gentle lift on hover */
+body.xmas #list>.card:not(.pickd)::before{content:none}
+#list>.card:not(.pickd){transition:transform .2s,box-shadow .2s,border-color .2s}
+@media(hover:hover){#list>.card:not(.pickd):hover{transform:translateY(-5px);box-shadow:0 14px 30px rgba(0,0,0,.55);border-color:var(--red)}}
+#list>.card:not(.pickd):focus-visible{outline:2px solid var(--red);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#list>.card:not(.pickd):hover{transform:none}}
+/* rows: top rated as chips, compact tabs */
+#top ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 16px;padding:0}
+#top li button{background:var(--field);padding:7px 16px;white-space:nowrap}
+#top h2{margin:6px 0 10px}
+#kind{flex-wrap:nowrap;align-items:center}
+#kind button{padding:9px 22px;font-size:1rem;white-space:nowrap}
+#kind #lbopen{margin-left:6px;padding:9px 16px;background:var(--field);color:var(--ink)!important}
+#kind #lbopen::before{content:none}
+.tools input{background:var(--field)}
+.note{text-align:center;opacity:.7;font-size:.8rem;padding-top:28px}
+@media(max-width:600px){
+#kind{gap:6px}
+#kind button{padding:8px 14px;font-size:.92rem}
+#kind #lbopen{margin-left:auto}
+#list>.card:not(.pickd) .film{font-size:.95rem}
+}
+@media(max-width:600px){#top ol{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}}
+/* notifications */
+.nfi{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:none;color:var(--ink)!important;border-radius:12px;padding:12px;border-top:1px solid rgba(255,255,255,.08)}
+.nfi.new{background:rgba(255,255,255,.08)}
+.nfi small{color:var(--muted);white-space:nowrap}
+/* background off: the reviews use the free space beside the form */
+@media(min-width:900px){
+body.nobg main>header{max-width:none}
+body.nobg .cols{grid-template-columns:minmax(380px,520px) minmax(0,1fr);column-gap:32px;max-width:none}
+body.nobg .cols>form{grid-column:1}
+body.nobg .side{grid-column:2;grid-row:1/span 4;margin-top:0}
+}
+/* find a film */
+#disc{display:flex;gap:8px;max-width:520px;margin:14px 0 0}
+#disc input{flex:1;min-width:0;font:inherit;font-size:16px;padding:12px 16px;border:0;border-radius:999px;background:rgba(34,37,42,.92);color:var(--ink)}
+#disc button{padding:10px 22px;flex:none}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.dt{padding:0;background:none;color:#fff!important;text-align:left;border-radius:12px;min-width:0}
+.dt img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:var(--field)}
+.dt span{display:block;margin-top:6px;font-weight:600;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt small{color:var(--muted)}
+body.one #disc{display:none}
+#disc,body.xmas #disc{background:none!important;border:0!important;padding:0!important;box-shadow:none!important;border-radius:0!important}
+#disc::before,body.xmas #disc::before{content:none!important}
+#disc #aibtn{background:var(--field);color:var(--ink)!important;padding:10px 16px}
+</style>
+</head>
+<body class="xmas">
+<div id="bar" aria-hidden="true"></div>
+<div id="bg" aria-hidden="true"><iframe id="bgf" title="Background trailer" tabindex="-1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<div class="shade" aria-hidden="true"></div>
+<div class="bgctl" role="group" aria-label="Background trailer controls">
+  <span id="bgname"></span>
+  <button type="button" id="bgsound" aria-label="Turn sound on">&#128263;</button>
+  <button type="button" id="bgtoggle" aria-pressed="true">Background: On</button>
+</div>
+<section id="settings" role="dialog" aria-modal="true" aria-label="Settings" hidden>
+  <div class="sbox"><div class="shead"><h1>Settings</h1><button type="button" id="sclose" class="ghost">&times; Close</button></div>
+  <div id="sbody"></div></div>
+</section>
+<section id="lb" role="dialog" aria-modal="true" aria-label="Leaderboard" hidden>
+  <div class="sbox"><div class="shead"><h1>Leaderboard</h1><button type="button" id="lbclose" class="ghost">&times; Close</button></div>
+  <div class="sec"><p class="sm">Everyone's points are public. Earn points: 10 for a review (15 with written text), 2 for a daily visit, 1 for reading a film's reviews.</p><div class="lbtabs"><button type="button" data-w="all" aria-pressed="true">All time</button><button type="button" data-w="week" aria-pressed="false">This week</button></div><div id="lbbody">Loading...</div></div></div>
+</section>
+<section id="reset" class="ov" role="dialog" aria-modal="true" aria-label="Set a new password" hidden>
+  <div class="sbox"><div class="shead"><h1>New password</h1></div>
+  <div class="sec"><label>New password<input type="password" id="rpass" minlength="6" autocomplete="new-password"></label><p id="rmsg" role="status"></p><p><button type="button" id="rsave">Save password</button></p></div></div>
+</section>
+<section id="editrev" class="ov" role="dialog" aria-modal="true" aria-label="Edit your review" hidden>
+  <div class="sbox"><div class="shead"><h1>Edit review</h1><button type="button" id="ecancel" class="ghost">&times; Close</button></div>
+  <div class="sec"><label>Category<select id="ecat"></select></label><label>Rating: <b id="eval"></b><input type="range" id="escore" min="1" max="10" step="0.5"></label>
+  <label>Your review<textarea id="etext" rows="5" maxlength="1000"></textarea></label><p id="emsg" role="status"></p><p><button type="button" id="esave">Save changes</button></p></div></div>
+</section>
+<section id="nf" class="ov" role="dialog" aria-modal="true" aria-label="Notifications" hidden>
+  <div class="sbox"><div class="shead"><h1>Notifications</h1><button type="button" id="nfclose" class="ghost">&times; Close</button></div>
+  <div class="sec"><div id="nflist"></div></div></div>
+</section>
+<section id="dr" class="ov" role="dialog" aria-modal="true" aria-label="Films that match" hidden>
+  <div class="sbox"><div class="shead"><h1>Films that match</h1><button type="button" id="drclose" class="ghost">&times; Close</button></div>
+  <p id="drmsg" class="sm"></p><div id="drgrid" class="dg"></div></div>
+</section>
+<div id="toast" role="status" hidden></div>
+<main>
+  <header>
+    <h1>Film Reviews</h1>
+    <p class="sub">Search a film, rate it and share what you think. Every review for the same film shows up together.</p>
+    <form id="disc" role="search"><input type="search" id="dq" maxlength="120" placeholder="Remember a film? Type what you remember..." aria-label="Find a film by what you remember"><button type="submit">Find</button><button type="button" id="aibtn" class="ai" title="Describe the film in your own words">✨ AI</button></form>
+  </header>
+  <p id="setup" hidden>The shared database is not connected yet, so reviews cannot be loaded or saved.</p>
+
+  <div class="cols">
+  <button type="button" id="acct" aria-haspopup="menu" aria-expanded="false">Menu</button>
+  <div id="menu" role="menu" hidden></div>
+  <form id="auth">
+    <h2>Log in (optional)</h2><p class="sm">Log in to earn points for reviews. Your name, avatar and points are public on the leaderboard.</p>
+    <label id="anamebox" hidden>Your name<input type="text" id="aname" maxlength="40"></label>
+    <label>Email<input type="email" id="aemail" required autocomplete="email"></label>
+    <label>Password<input type="password" id="apass" required minlength="6" autocomplete="current-password"></label>
+    <p id="amsg" role="status"></p>
+    <div><button type="submit" id="ago">Log in</button> <button type="button" class="ghost" id="amode">Create an account</button> <button type="button" class="ghost" id="aforgot">Forgot password?</button></div>
+  </form>
+  <form id="f" autocomplete="off">
+    <h2>Add a review</h2>
+    <label id="namebox">Your name<input type="text" id="author" required maxlength="40" placeholder="e.g. Prabodha"></label>
+    <p id="who" class="who" hidden>Posting as <b id="whoname"></b> <button type="button" class="ghost" id="chg">Change name</button></p>
+    <div class="find">
+      <label>Film name<input type="text" id="film" required maxlength="120" placeholder="e.g. Inception"></label>
+      <ul id="sugg" class="sugg" hidden></ul>
+    </div>
+    <div id="chosen" class="chosen" hidden>
+      <img id="cimg" alt="Selected poster"><div><strong id="ctext"></strong><p id="cdesc" class="desc"></p><a id="cwatch" class="watch" target="_blank" rel="noopener" hidden>Watch film</a></div>
+    </div>
+    <fieldset class="cats"><legend>Category</legend><div class="pills" id="cats"></div></fieldset>
+    <label for="score">Rating
+      <span class="rate"><input id="score" type="range" min="0" max="10" step="0.5" value="7"><output id="out" for="score">7 / 10</output></span>
+    </label>
+    <label>Your review (optional)<textarea id="text" maxlength="2000" placeholder="What did you think of the film?"></textarea></label>
+    <p id="msg" role="status"></p>
+    <div><button type="submit" id="go">Save review</button></div>
+  </form>
+
+  <div class="side">
+  <div id="kind" role="group" aria-label="Films or TV series"><button type="button" data-kind="movie" aria-pressed="true">Films</button><button type="button" data-kind="tv" aria-pressed="false">TV Series</button><button type="button" id="lbopen" class="ghost">🏆 Leaderboard</button></div>
+  <button type="button" class="ghost" id="back">&times; Close</button>
+  <div id="top"></div>
+  <div id="genres" role="group" aria-label="Film categories"></div>
+  <div class="tools"><input type="text" id="q" placeholder="Search reviewed films" aria-label="Search reviewed films">
+    <select id="flt" aria-label="Filter films"><option value="">All films</option><option value="mind">Mindblowing</option><option value="must">Must watch</option><option value="good">Good</option><option value="okay">Okay</option><option value="skip">Skip it</option><option value="saved">My watchlist</option></select></div>
+  <p id="none" class="empty" hidden>No films match.</p>
+  <div id="rel" aria-live="polite"></div>
+  <div id="list"><p class="empty">Loading reviews…</p></div>
+  <div id="mine"></div>
+  </div>
+  </div>
+  <p class="note">Reviews are public and shared with everyone who opens this site. Film data and posters: TMDB. Background trailers play from YouTube. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+</main>
+
+<script>
+var TMDB_KEY = "d4bc27bb3ed4f3bb019390a3513d5b42";
+var SUPABASE_URL = "https://vwvfltmsxquphopopokc.supabase.co";
+var SUPABASE_KEY = "sb_publishable_vp0f_Gfik5b9xtmCOFpZBw_p4mce15w";
+
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var film=$("film"), sugg=$("sugg"), list=$("list"), score=$("score"), out=$("out"), msg=$("msg"), go=$("go");
+  var chosen=$("chosen"), cimg=$("cimg"), ctext=$("ctext"), cdesc=$("cdesc"), cats=$("cats"), author=$("author");
+  var CATS=[{id:"mind",label:"Mindblowing",icon:"\uD83E\uDD2F"},{id:"must",label:"Must watch",icon:"\uD83D\uDD25"},{id:"good",label:"Good",icon:"\uD83D\uDC4D"},{id:"okay",label:"Okay",icon:"\uD83D\uDE10"},{id:"skip",label:"Skip it",icon:"\uD83D\uDC4E"}];
+  var ready=SUPABASE_URL.indexOf("PASTE")!==0&&SUPABASE_KEY.indexOf("PASTE")!==0;
+  var pick=null, rows=[], groups=[], timer=null, seq=0, cache={}, busy=false;
+  try{cache=JSON.parse(store("fr-tmdb2")||"{}")||{};}catch(e){cache={};}
+  function norm(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");}
+
+  /* Watch film links come from the watch_links table, edited in admin.html */
+  var links={};
+  /* trailer button: the film's YouTube trailer from TMDB, or a YouTube search */
+  function setTrailer(a){
+    var k=a.dataset.k, g=groups.filter(function(x){return x.k===k;})[0];
+    var x=pick&&"n"+norm(pick.title)===k&&pick.id?pick:g;
+    var t=a.nextElementSibling;
+    if(!t||!t.classList.contains("trailer")){t=document.createElement("a");t.className="watch trailer";t.target="_blank";t.rel="noopener";t.textContent="Watch trailer";a.after(" ",t);}
+    var title=x?(x.title||x.film):film.value;
+    t.href="https://www.youtube.com/results?search_query="+encodeURIComponent(title+" trailer");
+    t.dataset.f=k;
+    if(x&&x.id)getTrailer(x.id,x.mt||"movie").then(function(v){if(v&&t.dataset.f===k)t.href="https://www.youtube.com/watch?v="+v;});
+  }
+  function setWatch(a){
+    setTrailer(a);
+    var u=links[a.dataset.k];
+    if(u&&/^https:\/\//.test(u)){a.href=u;a.textContent="Watch film";a.classList.remove("off");}
+    else{a.removeAttribute("href");a.textContent="Still not updated";a.classList.add("off");}
+  }
+  function setAll(){document.querySelectorAll("a.watch").forEach(function(a){if(a.dataset.k)setWatch(a);});}
+  function loadLinks(){
+    if(!ready)return;
+    fetch(SUPABASE_URL+"/rest/v1/watch_links?select=film_key,url&limit=1000",{headers:hdr()})
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(d){links={};d.forEach(function(x){links[x.film_key]=x.url;});setAll();})
+      .catch(function(){});
+  }
+  /* search, filter, top 5, share, watchlist */
+  var jumped=false;
+  function watchList(){try{var v=JSON.parse(store("fr-watch")||"[]");return Array.isArray(v)?v:[];}catch(e){return [];}}
+  function cardOf(k){return Array.prototype.filter.call(list.querySelectorAll(".card"),function(c){return c.dataset.k===k;})[0];}
+  var GENRES=["All","Action","Comedy","Drama","Horror","Romance","Science Fiction","Animation","Thriller"], genre="All", filmGenres={};
+  $("genres").innerHTML=GENRES.map(function(n){return '<button type="button" aria-pressed="'+(n==="All")+'" data-g="'+n+'">'+(n==="Science Fiction"?"Sci-Fi":n)+'</button>';}).join("");
+  $("genres").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    genre=b.dataset.g;
+    this.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b));});
+    apply();
+  });
+  function details(g){
+    var mt=g.mt==="tv"?"tv":"movie";
+    extraInfo[g.k]=extraInfo[g.k]||fetch("https://api.themoviedb.org/3/"+mt+"/"+encodeURIComponent(g.id)+"?append_to_response=credits&api_key="+encodeURIComponent(TMDB_KEY))
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});
+    return extraInfo[g.k];
+  }
+  function loadGenres(){
+    groups.forEach(function(g){
+      if(!g.id||filmGenres[g.k])return;
+      details(g).then(function(d){filmGenres[g.k]=(d.genres||[]).map(function(x){return x.name;}).join(" ");apply();}).catch(function(){delete extraInfo[g.k];});
+    });
+  }
+  var kind="movie";
+  function ofKind(g){return (g.mt==="tv"?"tv":"movie")===kind;}
+  $("kind").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b||!b.dataset.kind)return;
+    kind=b.dataset.kind;
+    this.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b));});
+    mine();extras();
+  });
+  function apply(){
+    clampAll();
+    var q=norm($("q").value), f=$("flt").value, w=watchList(), shown=0, all=list.querySelectorAll(".card");
+    all.forEach(function(c){
+      var k=c.dataset.k, on=w.indexOf(k)>-1;
+      var g=groups.filter(function(x){return x.k===k;})[0];
+      c.hidden=!(g&&ofKind(g)&&(genre==="All"||(filmGenres[k]||"").indexOf(genre==="Science Fiction"?"Sci":genre)>-1||(genre==="Science Fiction"&&(filmGenres[k]||"").indexOf("Science Fiction")>-1))&&k.slice(1).indexOf(q)>-1&&(!f||(f==="saved"?on:c.dataset.c.split(" ").indexOf(f)>-1)));
+      c.querySelector(".save").textContent=on?"Remove from watchlist":"Add to watchlist";
+      if(!c.hidden)shown++;
+    });
+    $("none").hidden=!all.length||shown>0;
+  }
+  function avgOf(g){return g.items.reduce(function(a,r){return a+Number(r.score||0);},0)/g.items.length;}
+  function extras(){
+    var best=groups.filter(ofKind).sort(function(a,b){return avgOf(b)-avgOf(a)||b.items.length-a.items.length;}).slice(0,5);
+    $("top").innerHTML=best.length?'<h2>Top rated</h2><ol>'+best.map(function(g){return '<li><button type="button" class="ghost" data-k="'+esc(g.k)+'">'+esc(g.film)+' ('+avgOf(g).toFixed(1)+')</button></li>';}).join("")+'</ol>':"";
+    apply();
+    loadGenres();
+    view();
+  }
+  /* one film's own page: #film=key */
+  var shown="", extraInfo={};
+  function view(){
+    var m=location.hash.match(/^#film=(\w+)$/), c=m&&cardOf(m[1]);
+    list.querySelectorAll(".card").forEach(function(x){x.classList.toggle("pickd",x===c);});
+    if(c)c.appendChild($("rel"));else{list.before($("rel"));$("rel").innerHTML="";relWant="";}
+    document.body.classList.toggle("one",!!c);
+    clampAll();
+    if((m&&m[1])!==shown){$("rel").innerHTML="";relWant="";}
+    if(!c){if(shown){shown="";bgUnlock();}return;}
+    var k=m[1], g=groups.filter(function(x){return x.k===k;})[0];
+    if(shown!==k){shown=k;if(g.items.length)earn("read",k);if(g.id)bgFilm(g.id,g.mt||"movie",g.film);}
+    if(!g.id)return;
+    details(g);
+    extraInfo[k].then(function(d){
+      if(c.querySelector(".more"))return;
+      var mt=g.mt==="tv"?"tv":"movie";
+      var chips=function(a,n,type){return (a||[]).slice(0,n).map(function(x){return '<button type="button" class="chip" data-type="'+type+'" data-id="'+esc(x.id)+'" data-mt="'+mt+'" data-name="'+esc(x.name)+'">'+esc(x.name)+'</button>';}).join("");};
+      var cr=d.credits||{}, dir=(cr.crew||[]).filter(function(x){return x.job==="Director";});
+      var lines=[["Genres",chips(d.genres,4,"genre")],["Length",d.runtime?d.runtime+" min":""],["Director",chips(dir,2,"person")],["Cast",chips(cr.cast,6,"person")]]
+        .filter(function(x){return x[1];}).map(function(x){return "<b>"+x[0]+":</b> "+x[1];});
+      var p=document.createElement("p");p.className="more";p.innerHTML=lines.join("<br>");
+      c.querySelector(".revs").before(p);
+    }).catch(function(){delete extraInfo[k];});
+  }
+  /* films sharing a genre, actor or director */
+  var relWant="", relItems={};
+  function related(b){
+    var mt=b.dataset.mt, id=b.dataset.id, person=b.dataset.type==="person", want=b.dataset.type+mt+id;
+    relWant=want;$("rel").innerHTML="<p>Loading films…</p>";
+    var path=person?"person/"+encodeURIComponent(id)+"/"+mt+"_credits?":"discover/"+mt+"?with_genres="+encodeURIComponent(id)+"&include_adult=false&";
+    fetch("https://api.themoviedb.org/3/"+path+"api_key="+encodeURIComponent(TMDB_KEY))
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(d){
+        if(relWant!==want)return;
+        var raw=person?(d.cast||[]).concat((d.crew||[]).filter(function(x){return x.job==="Director";})):d.results||[];
+        var seen={}, items=raw.filter(function(x){if(!x.poster_path||x.adult||seen[x.id])return false;return seen[x.id]=true;})
+          .sort(function(a,b){return (b.popularity||0)-(a.popularity||0);}).slice(0,18);
+        relItems={};
+        $("rel").innerHTML="<h2>"+esc(b.dataset.name)+" films</h2><div class=\"strip\">"+items.map(function(x){
+          var title=x.title||x.name, poster="https://image.tmdb.org/t/p/w342"+x.poster_path;
+          relItems[x.id]={id:x.id,mt:mt,title:title,year:(x.release_date||x.first_air_date||"").slice(0,4),poster:poster,overview:x.overview||""};
+          return '<button type="button" class="tile" data-r="'+esc(x.id)+'"><img loading="lazy" alt="" src="'+esc(poster)+'"><span>'+esc(title)+'</span></button>';
+        }).join("")+"</div>";
+        $("rel").scrollIntoView({behavior:"smooth",block:"nearest"});
+      }).catch(function(){if(relWant===want)$("rel").innerHTML="<p>Could not load films. Try again.</p>";});
+  }
+  list.addEventListener("click",function(e){var b=e.target.closest(".chip");if(b)related(b);});
+  $("rel").addEventListener("click",function(e){
+    var t=e.target.closest(".tile");if(!t)return;
+    var x=relItems[t.dataset.r], g=groups.filter(function(q){return String(q.id)===String(x.id)&&(q.mt||"movie")===x.mt;})[0];
+    if(g){go_(g.k);return;}
+    closeFilm();setPick(x);$("f").scrollIntoView({behavior:"smooth"});
+  });
+  /* See more on long text */
+  function clampAll(){
+    requestAnimationFrame(function(){
+      list.querySelectorAll(".desc,.rt").forEach(function(p){
+        var n=p.nextElementSibling;
+        if(n&&n.classList.contains("seemore"))return;
+        if(p.clientHeight&&p.scrollHeight>p.clientHeight+2){
+          var b=document.createElement("button");b.type="button";b.className="seemore";b.textContent="See more";p.after(b);
+        }
+      });
+    });
+  }
+  list.addEventListener("click",function(e){
+    var b=e.target.closest(".seemore");if(!b)return;
+    b.textContent=b.previousElementSibling.classList.toggle("open")?"See less":"See more";
+  });
+  function go_(k){location.hash="film="+k;}
+  window.addEventListener("hashchange",view);
+  function closeFilm(){history.pushState(null,"",location.pathname+location.search);view();}
+  $("back").addEventListener("click",closeFilm);
+  window.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.body.classList.contains("one"))closeFilm();});
+  list.addEventListener("click",function(e){
+    var card=e.target.closest(".card");if(!card)return;
+    if(!card.classList.contains("pickd")&&!e.target.closest("button,a")||e.target.closest(".poster,.ph,.film"))go_(card.dataset.k);
+    else if(e.target.closest(".add")&&document.body.classList.contains("one")){closeFilm();}
+  });
+  $("q").addEventListener("input",apply);
+  $("flt").addEventListener("change",apply);
+  $("top").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    go_(b.dataset.k);
+  });
+  list.addEventListener("click",function(e){
+    var b=e.target.closest(".share,.save");if(!b)return;
+    var k=b.closest(".card").dataset.k;
+    if(b.classList.contains("save")){
+      var w=watchList(), i=w.indexOf(k);if(i>-1)w.splice(i,1);else w.push(k);
+      store("fr-watch",JSON.stringify(w));if(sess)wlPush(k,i===-1);apply();return;
+    }
+    var url=location.origin+location.pathname+"#film="+k;
+    if(navigator.share)navigator.share({url:url}).catch(function(){});
+    else navigator.clipboard.writeText(url).then(function(){b.textContent="Link copied";}).catch(function(){b.textContent=url;});
+  });
+  /* visitor accounts (Supabase Auth) */
+  var signing=false, sess=null, pts=null, visited=false, nfs=[], nfCount=0;
+  function auth(path,body){
+    return fetch(SUPABASE_URL+"/auth/v1/"+path,{method:"POST",headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)})
+      .then(function(r){return r.json().then(function(d){if(!r.ok){var e=new Error(d.msg||d.error_description||d.message||"Please try again.");e.status=r.status;throw e;}return d;});});
+  }
+  function setSession(d){
+    sess=d&&d.access_token?d:null;
+    var name="";
+    if(sess){var u=sess.user||{};name=((u.user_metadata||{}).name||String(u.email||"").split("@")[0]).slice(0,40);store("fr-sess",sess.refresh_token);store("fr-name",name);}
+    else{store("fr-sess","");store("fr-name","");}
+    document.body.classList.toggle("in",!!sess);
+    if(sess&&!visited){visited=true;earn("visit");wlPull();loadHelpful();loadNotifs();}
+    if(!sess){pts=null;visited=false;nfs=[];nfCount=0;loadHelpful();}
+    if(typeof decorate==="function")decorate();
+    showLabel();document.body.classList.remove("showauth");
+    author.value=name;$("namebox").hidden=!!sess;$("who").hidden=true;
+  }
+  var byUser={}, board=[];
+  function levelName(n){var c=LEVELS[0];LEVELS.forEach(function(l){if(n>=l[1])c=l;});return c[0];}
+  function badges(){
+    list.querySelectorAll(".rev[data-u]").forEach(function(d){
+      var p=byUser[d.dataset.u], h=d.querySelector(".rh b");
+      if(p&&h&&!d.querySelector(".pb")){var sp=document.createElement("span");sp.className="pb";sp.textContent=p.points+" pts";h.after(sp);}
+    });
+  }
+  function loadBoard(){
+    return rpc("top_players",{},true).then(function(d){board=d;byUser={};d.forEach(function(p){byUser[p.user_id]=p;});badges();return d;});
+  }
+  var lbMode="all";
+  function openBoard(){
+    $("lb").hidden=false;document.body.classList.add("sopen");$("lb").scrollTop=0;$("lbclose").focus();
+    var box=$("lbbody");
+    (lbMode==="week"?rpc("top_players_week",{},true):loadBoard()).then(function(d){
+      var me=sess&&sess.user?sess.user.id:"";
+      box.innerHTML=d.length?'<ol class="rank">'+d.map(function(p,i){
+        return '<li'+(p.user_id===me?' class="me"':'')+'><span class="n">'+(i<3?["\u{1F947}","\u{1F948}","\u{1F949}"][i]:i+1)+'</span><span class="who">'+esc(p.avatar||"\u{1F3AC}")+" "+esc(p.name)+(p.user_id===me?" (you)":"")+'</span><span class="lvl s">'+levelName(p.points)+'</span><b>'+p.points+'</b></li>';}).join("")+'</ol>':"<p>"+(lbMode==="week"?"No points this week yet. Be the first!":"No players yet. Log in and post a review to be the first!")+"</p>";
+    }).catch(function(){box.textContent="Could not load the leaderboard.";});
+  }
+  function closeBoard(){$("lb").hidden=true;if($("settings").hidden)document.body.classList.remove("sopen");}
+  $("lbopen").addEventListener("click",openBoard);
+  $("lbclose").addEventListener("click",closeBoard);
+  function showLabel(){
+    if(!sess){$("acct").textContent="Menu";return;}
+    var u=sess.user||{}, md=u.user_metadata||{};
+    $("acct").textContent=(md.avatar||"\u{1F3AC}")+" "+(md.name||String(u.email||"").split("@")[0]).slice(0,40)+(pts!=null?" \u00b7 "+pts+" pts":"")+(nfCount?" \u00b7 \u{1F514}"+nfCount:"");
+  }
+  /* points: the server decides and counts them */
+  function rpc(name,body,anon){
+    return (anon?Promise.resolve(SUPABASE_KEY):freshToken()).then(function(t){
+      return fetch(SUPABASE_URL+"/rest/v1/rpc/"+name,{method:"POST",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(body||{})})
+        .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});
+    });
+  }
+  function earn(kind,key){if(!sess)return;rpc("earn",{k:kind,fk:key||""}).then(function(n){pts=Number(n)||0;showLabel();}).catch(function(){});}
+  var LEVELS=[["Newbie",0],["Movie Fan",50],["Critic",200],["Cinephile",500]];
+  function levelHtml(n){
+    var cur=LEVELS[0];LEVELS.forEach(function(l){if(n>=l[1])cur=l;});
+    var nx=LEVELS.filter(function(l){return l[1]>n;})[0];
+    return '<b class="big">'+n+' points</b> <span class="lvl">'+cur[0]+'</span>'+(nx?'<div class="bar"><i style="width:'+Math.round((n-cur[1])/(nx[1]-cur[1])*100)+'%"></i></div><small>'+(nx[1]-n)+' more points to '+nx[0]+'</small>':'<small>Top level reached</small>');
+  }
+  function fillPoints(){
+    var mine=$("mypts"), board=$("board");
+    if(mine&&sess)rpc("my_points").then(function(n){pts=Number(n)||0;showLabel();mine.innerHTML=levelHtml(pts);}).catch(function(){mine.textContent="Could not load your points.";});
+    if(sess&&$("ach"))rpc("my_stats").then(showAch).catch(function(){});
+    if(board)loadBoard().then(function(d){
+      board.innerHTML=d.length?'<ol>'+d.slice(0,10).map(function(p){return '<li><span>'+esc(p.avatar||"\u{1F3AC}")+" "+esc(p.name)+'</span><b>'+p.points+'</b></li>';}).join("")+'</ol><p><button type="button" class="ghost" id="lbfull">See everyone</button></p>':"<p class=\"sm\">No players yet. Be the first!</p>";
+    }).catch(function(){board.textContent="Could not load the leaderboard.";});
+  }
+  function freshToken(){
+    if(sess&&sess.expires_at*1000>Date.now()+60000)return Promise.resolve(sess.access_token);
+    var rt=store("fr-sess");
+    if(!rt)return Promise.reject(new Error("login"));
+    return auth("token?grant_type=refresh_token",{refresh_token:rt}).then(function(d){setSession(d);return d.access_token;},function(e){if(e.status<500)setSession(null);throw e;});
+  }
+  $("amode").addEventListener("click",function(){
+    signing=!signing;$("anamebox").hidden=!signing;$("aname").required=signing;$("amsg").textContent="";
+    $("ago").textContent=signing?"Sign up":"Log in";this.textContent=signing?"I already have an account":"Create an account";
+  });
+  $("auth").addEventListener("submit",function(e){
+    e.preventDefault();$("amsg").textContent="";$("ago").disabled=true;
+    var body={email:$("aemail").value.trim(),password:$("apass").value};
+    if(signing)body.data={name:$("aname").value.trim()};
+    auth(signing?"signup":"token?grant_type=password",body)
+      .then(function(d){if(d.access_token){setSession(d);$("apass").value="";}else $("amsg").textContent="Account created. Confirm your email, then log in.";})
+      .catch(function(x){$("amsg").textContent=x.message;})
+      .then(function(){$("ago").disabled=false;});
+  });
+  function catOf(id){for(var i=0;i<CATS.length;i++){if(CATS[i].id===id)return CATS[i];}return null;}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function fmt(n){n=Number(n);return (n%1===0)?String(n):n.toFixed(1);}
+  function okPoster(u){return typeof u==="string"&&u.indexOf("https://image.tmdb.org/t/p/")===0;}
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return null;}
+
+  /* ---- shared database (Supabase REST) ---- */
+  function hdr(extra){
+    var h={"apikey":SUPABASE_KEY};
+    if(SUPABASE_KEY.indexOf("eyJ")===0)h["Authorization"]="Bearer "+SUPABASE_KEY;
+    for(var k in extra)h[k]=extra[k];
+    return h;
+  }
+  function api(path,opts){
+    return fetch(SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/reviews"+path,opts).then(function(r){
+      if(!r.ok)throw new Error(r.status);return r.json();
+    });
+  }
+  function loadRows(){
+    if(!ready){$("setup").hidden=false;list.innerHTML='<p class="empty">Nothing to show yet.</p>';return;}
+    api("?select=*&order=created_at.desc&limit=1000",{headers:hdr()})
+      .then(function(d){rows=Array.isArray(d)?d:[];render();})
+      .catch(function(){list.innerHTML='<p class="empty">Could not load reviews. Please refresh the page.</p>';});
+  }
+
+  /* ---- grouping and rendering ---- */
+  function group(){
+    var m={},order=[];
+    rows.forEach(function(r){
+      var k="n"+norm(r.film);
+      if(!m[k]){m[k]={k:k,id:r.tmdb_id,film:r.film,year:r.year,poster:"",overview:"",items:[]};order.push(m[k]);}
+      var g=m[k];
+      if(!g.poster&&okPoster(r.poster))g.poster=r.poster;
+      if(!g.overview&&r.overview)g.overview=r.overview;
+      if(!g.year&&r.year)g.year=r.year;
+      if(!g.id&&r.tmdb_id)g.id=r.tmdb_id;
+      g.items.push(r);
+    });
+    order.forEach(function(g){var c=cache[g.k];if(c){if(!g.poster&&c.poster)g.poster=c.poster;if(!g.overview&&c.overview)g.overview=c.overview;if(!g.year&&c.year)g.year=c.year;if(!g.id&&c.id){g.id=c.id;g.mt=c.mt;}}});
+    return order;
+  }
+  function render(){
+    groups=group();
+    list.before($("rel"));
+    if(!groups.length){list.innerHTML='<p class="empty">No reviews yet. Be the first to add one above.</p>';return;}
+    list.innerHTML=groups.map(function(g){
+      var n=g.items.length;
+      var avg=g.items.reduce(function(a,r){return a+Number(r.score||0);},0)/n;
+      var mind=g.items.filter(function(r){return r.category==="mind";}).length;
+      var pic=g.poster?'<img class="poster" alt="Poster of '+esc(g.film)+'" src="'+esc(g.poster)+'">':'<div class="ph" aria-hidden="true">'+esc(String(g.film).charAt(0).toUpperCase())+'</div>';
+      var revs=g.items.map(function(r){
+        var c=catOf(r.category), d=new Date(r.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+        return '<div class="rev'+(r.category==="mind"?' gold':'')+'" data-u="'+esc(r.user_id||"")+'" data-id="'+esc(r.id==null?"":r.id)+'"><div class="rh"><b>'+esc(r.author||"Anonymous")+'</b>'+
+          (c?'<span class="badge'+(r.category==="mind"?' gold':'')+'">'+c.icon+' '+esc(c.label)+'</span>':'')+
+          '<span class="rd">'+d+'</span><span class="rs">'+fmt(r.score)+'/10</span></div>'+
+          '<p class="rt">'+esc(r.text||"")+'</p>'+'</div>';
+      }).join("");
+      return '<article data-k="'+esc(g.k)+'" data-c="'+esc(g.items.map(function(r){return r.category;}).join(" "))+'" class="card'+(mind*2>=n?' mind':'')+'">'+pic+'<div class="body">'+
+        '<div class="top"><h3 class="film">'+esc(g.film)+'</h3><div class="stub" aria-label="Average rating '+avg.toFixed(1)+' out of 10">'+avg.toFixed(1)+'<small>/10</small></div></div>'+
+        '<p class="meta">'+(g.year?esc(g.year)+' \u2022 ':'')+n+(n===1?' review':' reviews')+(mind?' \u2022 \uD83E\uDD2F '+mind+' mindblowing':'')+'</p>'+
+        '<p class="desc">'+esc(g.overview||"")+'</p>'+
+        '<div class="revs">'+revs+'</div>'+
+        '<a class="watch" data-k="'+esc(g.k)+'" target="_blank" rel="noopener"></a> '+
+        '<button class="ghost share" type="button">Share</button> <button class="ghost save" type="button"></button> '+
+        '<button class="ghost add" type="button" data-k="'+esc(g.k)+'">+ Add your review</button></div></article>';
+    }).join("");
+    mine();
+    setAll();
+    badges();
+    decorate();
+    extras();
+    enrich();
+    bgStart();
+  }
+
+  /* ---- fill in missing posters and descriptions from TMDB (cached in this browser) ---- */
+  function enrich(){
+    if(busy)return;
+    var todo=groups.filter(function(g){return (!g.poster||!g.id)&&cache[g.k]===undefined;});
+    if(!todo.length)return;
+    busy=true;
+    var i=0,active=3,changed=false;
+    function work(){
+      if(i>=todo.length){
+        if(--active===0){busy=false;store("fr-tmdb2",JSON.stringify(cache));if(changed)render();}
+        return;
+      }
+      var g=todo[i++];
+      fetch("https://api.themoviedb.org/3/search/multi?include_adult=false&query="+encodeURIComponent(g.film)+"&api_key="+encodeURIComponent(TMDB_KEY))
+        .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+        .then(function(d){
+          var res=(d.results||[]).filter(function(x){return x.poster_path&&(x.media_type==="movie"||x.media_type==="tv");});
+          var best=res[0];
+          if(g.year){for(var j=0;j<res.length;j++){var dt=res[j].release_date||res[j].first_air_date||"";if(dt.slice(0,4)===g.year){best=res[j];break;}}}
+          cache[g.k]=best?{poster:"https://image.tmdb.org/t/p/w342"+best.poster_path,overview:best.overview||"",year:(best.release_date||best.first_air_date||"").slice(0,4),id:best.id,mt:best.media_type}:{};
+          if(best)changed=true;
+        })
+        .catch(function(){})
+        .then(work);
+    }
+    for(var w=0;w<3;w++)work();
+  }
+
+  /* ---- background trailers (TMDB video list -> YouTube embed) ---- */
+  var bgf=$("bgf"), bgname=$("bgname"), bgOn, muted=true, locked=false, curId=null, last=null, started=false, vcache={};
+  var reduce=(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)||(navigator.connection&&navigator.connection.saveData);
+  var saved=store("fr-bg");
+  bgOn=saved?saved==="1":!reduce;
+  function bgCmd(fn){try{bgf.contentWindow.postMessage(JSON.stringify({event:"command",func:fn,args:""}),"*");}catch(e){}}
+  bgf.addEventListener("load",function(){if(bgf.src&&bgf.src.indexOf("youtube")>-1){bgf.classList.add("on");if(!muted)bgCmd("unMute");}});
+  function getTrailer(id,mt){
+    var key=mt+id;
+    if(vcache[key]!==undefined)return Promise.resolve(vcache[key]);
+    return fetch("https://api.themoviedb.org/3/"+(mt==="tv"?"tv":"movie")+"/"+id+"/videos?api_key="+encodeURIComponent(TMDB_KEY))
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(d){
+        var v=(d.results||[]).filter(function(x){return x.site==="YouTube";});
+        var t=v.filter(function(x){return x.type==="Trailer";});
+        var best=t.filter(function(x){return x.official;})[0]||t[0]||v.filter(function(x){return x.type==="Teaser";})[0]||{};
+        vcache[key]=best.key||"";return vcache[key];
+      })
+      .catch(function(){return "";});
+  }
+  function playBg(id,mt,title){
+    last={id:id,mt:mt,title:title};
+    if(!bgOn)return Promise.resolve(true);
+    return getTrailer(id,mt).then(function(k){
+      if(!k)return false;
+      curId=id;
+      bgf.classList.remove("on");
+      bgf.src="https://www.youtube-nocookie.com/embed/"+k+"?autoplay=1&mute=1&controls=0&loop=1&playlist="+k+"&modestbranding=1&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1&start=8&origin="+encodeURIComponent(location.origin);
+      bgname.textContent="Now playing: "+title;
+      return true;
+    });
+  }
+  var extra=[];
+  function pool(){
+    var mine=groups.filter(function(g){return g.id;}).map(function(g){return {id:g.id,mt:g.mt||"movie",film:g.film};});
+    return mine.concat(extra);
+  }
+  function loadExtra(){
+    fetch("https://api.themoviedb.org/3/trending/all/week?api_key="+encodeURIComponent(TMDB_KEY))
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(d){
+        extra=(d.results||[]).filter(function(x){return x.media_type==="movie"||x.media_type==="tv";})
+          .map(function(x){return {id:x.id,mt:x.media_type,film:x.title||x.name};});
+        bgStart();
+      })
+      .catch(function(){});
+  }
+  function nextBg(t){
+    if(!bgOn||locked)return;
+    var p=pool().filter(function(g){return g.id!==curId;});
+    if(!p.length)return;
+    var g=p[Math.floor(Math.random()*p.length)];
+    playBg(g.id,g.mt||"movie",g.film).then(function(ok){if(!ok&&(t||0)<5)nextBg((t||0)+1);});
+  }
+  function bgStart(){
+    if(started||!bgOn)return;
+    if(!pool().length)return;
+    started=true;nextBg();
+    setInterval(function(){if(!locked)nextBg();},45000);
+  }
+  function bgFilm(id,mt,title){locked=true;playBg(id,mt,title).then(function(ok){if(!ok)locked=false;});}
+  function bgUnlock(){if(locked){locked=false;nextBg();}}
+  function bgLabel(){document.body.classList.toggle("nobg",!bgOn);$("bgtoggle").textContent="Background: "+(bgOn?"On":"Off");$("bgtoggle").setAttribute("aria-pressed",String(bgOn));}
+  $("bgtoggle").addEventListener("click",function(){
+    bgOn=!bgOn;store("fr-bg",bgOn?"1":"0");bgLabel();
+    if(!bgOn){bgf.classList.remove("on");bgf.src="about:blank";bgname.textContent="";}
+    else if(last&&locked)playBg(last.id,last.mt,last.title);
+    else if(started)nextBg();
+    else bgStart();
+  });
+  $("bgsound").addEventListener("click",function(){
+    muted=!muted;bgCmd(muted?"mute":"unMute");
+    this.textContent=muted?"\uD83D\uDD07":"\uD83D\uDD0A";
+    this.setAttribute("aria-label",muted?"Turn sound on":"Turn sound off");
+  });
+  bgLabel();
+  loadExtra();
+
+  /* ---- film search (TMDB) ---- */
+  function hideSugg(){sugg.hidden=true;sugg.innerHTML="";}
+  function setPick(p){
+    pick=p;film.value=p.title;
+    cimg.src=p.poster||"data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+    ctext.textContent=p.title+(p.year?" ("+p.year+")":"");cdesc.textContent=p.overview||"";
+    chosen.hidden=false;hideSugg();
+    var w=$("cwatch");w.hidden=false;w.dataset.k="n"+norm(p.title);setWatch(w);
+    if(p.id)bgFilm(p.id,p.mt||"movie",p.title);
+  }
+  function search(q){
+    var my=++seq;
+    fetch("https://api.themoviedb.org/3/search/multi?include_adult=false&query="+encodeURIComponent(q)+"&api_key="+encodeURIComponent(TMDB_KEY))
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(d){
+        if(my!==seq)return;
+        msg.textContent="";
+        var res=(d.results||[]).filter(function(m){return m.media_type==="movie"||m.media_type==="tv";}).slice(0,6);
+        res.forEach(function(m){m.title=m.title||m.name;m.release_date=m.release_date||m.first_air_date;});
+        if(!res.length){sugg.innerHTML='<li><button type="button" disabled>No films found</button></li>';sugg.hidden=false;return;}
+        sugg.innerHTML=res.map(function(m,i){
+          var y=(m.release_date||"").slice(0,4);
+          var im=m.poster_path?'<img alt="" src="https://image.tmdb.org/t/p/w92'+m.poster_path+'">':'<span class="nop"></span>';
+          return '<li><button type="button" data-i="'+i+'">'+im+'<span>'+esc(m.title)+'<small>'+(y||"Year unknown")+(m.media_type==="tv"?" \u2022 TV series":"")+'</small></span></button></li>';
+        }).join("");
+        sugg._res=res;sugg.hidden=false;
+      })
+      .catch(function(){msg.textContent="Could not load film data from TMDB. Check your connection and try again.";});
+  }
+  film.addEventListener("input",function(){
+    pick=null;chosen.hidden=true;clearTimeout(timer);
+    var q=film.value.trim();
+    if(!q)bgUnlock();
+    if(q.length<2){hideSugg();return;}
+    timer=setTimeout(function(){search(q);},350);
+  });
+  sugg.addEventListener("click",function(e){
+    var b=e.target.closest("button[data-i]");if(!b)return;
+    var m=sugg._res[+b.dataset.i];
+    setPick({id:m.id,mt:m.media_type,title:m.title,year:(m.release_date||"").slice(0,4),poster:m.poster_path?"https://image.tmdb.org/t/p/w342"+m.poster_path:"",overview:m.overview||""});
+  });
+  document.addEventListener("click",function(e){if(!e.target.closest(".find"))hideSugg();});
+  score.addEventListener("input",function(){out.textContent=fmt(score.value)+" / 10";});
+
+  /* ---- add review to an existing film ---- */
+  list.addEventListener("click",function(e){
+    var b=e.target.closest(".add");if(!b)return;
+    var g=groups.filter(function(x){return x.k===b.dataset.k;})[0];if(!g)return;
+    setPick({id:g.id||null,mt:g.mt||"movie",title:g.film,year:g.year||"",poster:g.poster,overview:g.overview});
+    $("f").scrollIntoView({behavior:"smooth",block:"start"});
+    (author.value?$("text"):author).focus({preventScroll:true});
+  });
+
+  /* ---- submit ---- */
+  $("f").addEventListener("submit",function(e){
+    e.preventDefault();
+    if(!ready){msg.textContent="The shared database is not connected yet.";return;}
+    var last=Number(store("fr-last")||0);
+    if(Date.now()-last<20000){msg.textContent="Please wait a few seconds before posting another review.";return;}
+    var name=film.value.trim(), who=author.value.trim();
+    if(!name||!who)return;
+    var c=document.querySelector('input[name="cat"]:checked');
+    var row={tmdb_id:pick&&pick.id&&pick.mt!=="tv"?pick.id:null,film:pick?pick.title:name,year:pick?pick.year:"",poster:pick&&pick.poster?pick.poster:null,overview:pick&&pick.overview?pick.overview:null,category:c?c.value:"good",score:parseFloat(score.value),text:$("text").value.trim()||null,author:who};
+    go.disabled=true;msg.textContent="";
+    freshToken().catch(function(){return null;}).then(function(t){return api("",{method:"POST",headers:hdr(Object.assign({"Content-Type":"application/json","Prefer":"return=representation"},t?{"Authorization":"Bearer "+t}:{})),body:JSON.stringify(row)});})
+      .then(function(d){
+        store("fr-last",String(Date.now()));store("fr-name",who);
+        if(Array.isArray(d)&&d[0])rows.unshift(d[0]);
+        render();
+        if(sess)rpc("my_points").then(function(n){pts=Number(n)||0;showLabel();msg.textContent="Review saved. You now have "+pts+" points.";}).catch(function(){});
+        else msg.textContent="Review saved. Log in next time to earn points.";
+        e.target.reset();author.value=who;applyName();out.textContent="7 / 10";pick=null;chosen.hidden=true;cdesc.textContent="";hideSugg();bgUnlock();
+      })
+      .catch(function(){msg.textContent="Could not save your review. If you posted several in a row, please wait a few minutes.";})
+      .then(function(){go.disabled=false;});
+  });
+
+  cats.innerHTML=CATS.map(function(c){return '<label class="pill'+(c.id==="mind"?' gold':'')+'"><input type="radio" name="cat" value="'+c.id+'"'+(c.id==="good"?' checked':'')+'><span>'+c.icon+' '+c.label+'</span></label>';}).join("");
+  var namebox=$("namebox"), whoBox=$("who"), whoname=$("whoname");
+  function applyName(){
+    var n=store("fr-name");
+    if(n){author.value=n;namebox.hidden=true;whoBox.hidden=false;whoname.textContent=n;}
+    else{namebox.hidden=false;whoBox.hidden=true;}
+  }
+  $("chg").addEventListener("click",function(){namebox.hidden=false;whoBox.hidden=true;author.focus();});
+  applyName();
+  /* ---- category rows ---- */
+  var info={};
+  function tile(x){
+    var k=x.mt+x.id;info[k]=x;
+    return '<button type="button" class="tile" data-h="'+k+'">'+(x.poster?'<img loading="lazy" alt="" src="'+esc(x.poster)+'">':'<i></i>')+'<span>'+esc(x.title)+'</span><em>\u2605 '+x.score.toFixed(1)+'/10</em>'+(x.by?'<small>'+esc(x.by)+'</small>':'')+'</button>';
+  }
+  function shelf(name,items){return '<h2>'+esc(name)+'</h2><div class="strip">'+items.map(tile).join("")+'</div>';}
+  function mine(){
+    $("mine").innerHTML=CATS.map(function(c){
+      var items=groups.filter(ofKind).filter(function(g){return g.items.some(function(r){return r.category===c.id;});}).map(function(g){
+        return {id:g.id||g.k,mt:g.mt||"movie",title:g.film,year:g.year||"",poster:g.poster,overview:g.overview,local:!g.id,score:avgOf(g),
+          by:g.items.map(function(r){return (r.author||"Anonymous")+": "+fmt(r.score);}).join(", ")};
+      });
+      return items.length?shelf(c.icon+" "+c.label,items):"";
+    }).join("");
+  }
+  function open(x){
+    if(!x)return;
+    setPick(x.local?{id:null,mt:x.mt,title:x.title,year:x.year,poster:x.poster,overview:x.overview}:x);
+    $("f").scrollIntoView({behavior:"smooth"});
+  }
+  document.querySelector("main").addEventListener("click",function(e){
+    var t=e.target.closest(".tile");if(!t)return;
+    var g=groups.filter(function(x){return x.film===info[t.dataset.h].title;})[0];if(g)go_(g.k);
+  });
+  freshToken().catch(function(){});
+  /* ---- account menu and settings ---- */
+  var DEF={theme:"xmas",calm:false,zoom:1.4,tile:150,notif:true}, S=Object.assign({},DEF);
+  try{Object.assign(S,JSON.parse(store("fr-settings")||"{}"));}catch(e){}
+  function applyS(){
+    var b=document.body;
+    b.classList.toggle("xmas",S.theme==="xmas");b.classList.toggle("calm",!!S.calm);
+    document.documentElement.style.setProperty("--zoom",S.zoom);
+    document.documentElement.style.setProperty("--tile",S.tile+"px");
+    if(!S.notif)$("toast").hidden=true;
+  }
+  function saveS(){store("fr-settings",JSON.stringify(S));applyS();}
+  applyS();
+  var menu=$("menu");
+  function closeMenu(){menu.hidden=true;$("acct").setAttribute("aria-expanded","false");}
+  $("acct").addEventListener("click",function(e){
+    e.stopPropagation();
+    if(!menu.hidden){closeMenu();return;}
+    menu.innerHTML=(sess?'<button type="button" data-m="profile">Edit profile</button>':'<button type="button" data-m="login">Log in</button>')+
+      (sess?'<button type="button" data-m="notifs">Notifications'+(nfCount?' ('+nfCount+')':'')+'</button>':'')+'<button type="button" data-m="board">Leaderboard</button><button type="button" data-m="settings">Settings</button>'+(sess?'<button type="button" data-m="logout">Log out</button>':'');
+    menu.hidden=false;this.setAttribute("aria-expanded","true");
+  });
+  document.addEventListener("click",function(e){if(!menu.hidden&&!e.target.closest("#menu"))closeMenu();});
+  menu.addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;closeMenu();
+    var m=b.dataset.m;
+    if(m==="logout")setSession(null);
+    else if(m==="login"){document.body.classList.add("showauth");if(location.hash)closeFilm();$("auth").scrollIntoView({behavior:"smooth"});}
+    else if(m==="board")openBoard();
+    else if(m==="notifs")openNotifs();
+    else openSettings(m==="profile"?"account":"");
+  });
+  var smsg="";
+  function opt(v,cur,label){return '<option value="'+v+'"'+(String(cur)===String(v)?" selected":"")+'>'+label+'</option>';}
+  function row(t,d,c){return '<div class="srow"><div><b>'+t+'</b><small>'+d+'</small></div>'+c+'</div>';}
+  function sw(k,on){return '<label class="sw"><input type="checkbox" data-s="'+k+'"'+(on?" checked":"")+'><i></i></label>';}
+  var AVA=["\u{1F3AC}","\u{1F37F}","\u{1F984}","\u{1F43C}","\u{1F98A}","\u{1F42F}","\u{1F31F}","\u{1F384}"];
+  function buildSettings(){
+    var u=sess&&sess.user||{}, md=u.user_metadata||{}, acc;
+    if(sess){
+      acc='<p class="sm">'+esc(u.email||"")+'</p>'+
+        '<label>Display name<input type="text" id="pname" maxlength="40" value="'+esc(md.name||"")+'"></label>'+
+        '<div class="ava" role="group" aria-label="Avatar">'+AVA.map(function(a){return '<button type="button" data-ava="'+a+'" aria-pressed="'+((md.avatar||AVA[0])===a)+'">'+a+'</button>';}).join("")+'</div>'+
+        '<p><button type="button" id="psave">Save profile</button></p>'+
+        '<label>New password<input type="password" id="ppass" minlength="6" autocomplete="new-password"></label>'+
+        '<p><button type="button" id="ppwd" class="ghost">Update password</button> <button type="button" id="plogout" class="ghost">Log out</button></p>';
+    }else acc='<p>Log in to choose your display name and avatar.</p><p><button type="button" id="slogin">Log in</button></p>';
+    $("sbody").innerHTML=
+      '<div class="sec" id="s-points"><h2>Points</h2><p class="sm">Earn points: 10 for a review (15 with written text), 2 for a daily visit, 1 for reading a film\u2019s reviews (up to 10 a day). Log in to earn them.</p>'+
+        (sess?'<div id="mypts">Loading...</div><h2 class="sub">Achievements</h2><div id="ach" class="ach"></div>':'<p><button type="button" id="slogin2">Log in to start earning</button></p>')+
+        '<h2 class="sub">Top players</h2><div id="board">Loading...</div></div>'+
+      '<div class="sec" id="s-account"><h2>Account</h2><p class="sm">Edit your profile.</p>'+acc+'<p id="smsg" role="status">'+esc(smsg)+'</p></div>'+
+      '<div class="sec"><h2>Appearance</h2><p class="sm">Change the look of the site.</p>'+
+        row("Theme","Christmas or the classic look.",'<select data-s="theme">'+opt("xmas",S.theme,"Christmas")+opt("classic",S.theme,"Classic")+'</select>')+
+        row("Reduce motion","Turn off falling snow and twinkling lights.",sw("calm",S.calm))+
+        row("Poster size","How big the film tiles are.",'<select data-s="tile" data-n="1">'+opt(120,S.tile,"Small")+opt(150,S.tile,"Medium")+opt(190,S.tile,"Large")+'</select>')+'</div>'+
+      '<div class="sec"><h2>Background trailer</h2><p class="sm">The trailer that plays behind the page.</p>'+
+        row("Play trailers","Turn off to save data.",sw("bg",bgOn))+
+        row("Zoom","How close the video is cropped.",'<select data-s="zoom" data-n="1">'+opt(1.2,S.zoom,"Normal")+opt(1.4,S.zoom,"Close")+opt(1.7,S.zoom,"Closer")+'</select>')+'</div>'+
+      '<div class="sec"><h2>Notifications</h2><p class="sm">Choose your notification options.</p>'+
+        row("New release alerts","Show a message when a new film reaches cinemas.",sw("notif",S.notif))+'</div>'+
+      '<div class="sec"><h2>Data</h2><p class="sm">Stored only in this browser.</p>'+
+        '<p><button type="button" class="ghost" id="dwatch">Clear my watchlist</button> <button type="button" class="ghost" id="dreset">Reset all settings</button></p></div>';
+  }
+  function openSettings(go){
+    smsg="";buildSettings();$("settings").hidden=false;document.body.classList.add("sopen");
+    $("settings").scrollTop=0;fillPoints();if(go==="account")$("s-account").scrollIntoView();
+    $("sclose").focus();
+  }
+  function closeSettings(){$("settings").hidden=true;if($("lb").hidden)document.body.classList.remove("sopen");}
+  $("sclose").addEventListener("click",closeSettings);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"){$("dr").hidden=true;$("nf").hidden=true;closeSettings();closeBoard();closeMenu();}});
+  function userCall(body){
+    return freshToken().then(function(t){
+      return fetch(SUPABASE_URL+"/auth/v1/user",{method:"PUT",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(body)});
+    }).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.msg||d.message||"Could not save.");return d;});});
+  }
+  function say(t){smsg=t;var m=$("smsg");if(m)m.textContent=t;}
+  $("sbody").addEventListener("change",function(e){
+    var el=e.target, k=el.dataset.s;if(!k)return;
+    if(k==="bg"){if(el.checked!==bgOn)$("bgtoggle").click();return;}
+    S[k]=el.type==="checkbox"?el.checked:(el.dataset.n?Number(el.value):el.value);
+    if(k==="notif"&&el.checked)store("fr-seen","[]");
+    saveS();
+  });
+  $("sbody").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    if(b.dataset.ava){this.querySelectorAll("[data-ava]").forEach(function(x){x.setAttribute("aria-pressed",String(x===b));});return;}
+    if(b.id==="lbfull"){closeSettings();openBoard();}
+    else if(b.id==="slogin"||b.id==="slogin2"){closeSettings();document.body.classList.add("showauth");if(location.hash)closeFilm();$("auth").scrollIntoView({behavior:"smooth"});}
+    else if(b.id==="plogout"){setSession(null);closeSettings();}
+    else if(b.id==="psave"){
+      var name=$("pname").value.trim().slice(0,40), a=this.querySelector("[data-ava][aria-pressed=true]");
+      if(!name){say("Please enter a name.");return;}
+      userCall({data:{name:name,avatar:a?a.dataset.ava:AVA[0]}}).then(function(d){setSession(Object.assign({},sess,{user:d}));say("Profile saved.");}).catch(function(x){say(x.message);});
+    }
+    else if(b.id==="ppwd"){
+      var p=$("ppass").value;if(p.length<6){say("Use at least 6 characters.");return;}
+      userCall({password:p}).then(function(){$("ppass").value="";say("Password updated.");}).catch(function(x){say(x.message);});
+    }
+    else if(b.id==="dwatch"){store("fr-watch","[]");if(sess)wlClear();apply();b.textContent="Cleared";}
+    else if(b.id==="dreset"){S=Object.assign({},DEF);saveS();buildSettings();}
+  });
+  /* ---- v2: password reset, edit/delete, report, helpful, achievements, synced watchlist ---- */
+  var ACH=[["\u270D\uFE0F","First review","Post your first review.",function(t){return t.reviews>=1;}],
+    ["\u{1F4DD}","Reviewer","Review 10 films.",function(t){return t.reviews>=10;}],
+    ["\u{1F3AC}","Film buff","Review 25 films.",function(t){return t.reviews>=25;}],
+    ["\u{1F440}","Explorer","Read the reviews of 20 films.",function(t){return t.reads>=20;}],
+    ["\u{1F4C5}","Regular","Visit on 7 different days.",function(t){return t.visits>=7;}],
+    ["\u{1F44D}","Helpful","Get 10 helpful votes.",function(t){return t.helpful>=10;}],
+    ["\u{1F31F}","Fan favourite","Get 50 helpful votes.",function(t){return t.helpful>=50;}]];
+  function showAch(t){
+    var box=$("ach");if(!box)return;t=t||{};
+    box.innerHTML=ACH.map(function(a){var on=a[3](t);return '<div class="ac'+(on?' on':'')+'" title="'+esc(a[2])+'"><span>'+a[0]+'</span><b>'+esc(a[1])+'</b><small>'+esc(a[2])+'</small></div>';}).join("");
+  }
+  function flash(t){
+    var d=document.createElement("div");d.className="flash";d.textContent=t;document.body.appendChild(d);
+    setTimeout(function(){d.remove();},3200);
+  }
+  function tokenCall(path,method,body,extra){
+    return freshToken().then(function(t){
+      var h={"apikey":SUPABASE_KEY,"Authorization":"Bearer "+t,"Content-Type":"application/json"};
+      for(var k in extra)h[k]=extra[k];
+      return fetch(SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/"+path,{method:method,headers:h,body:body?JSON.stringify(body):undefined})
+        .then(function(r){if(!r.ok)throw new Error(r.status);return r.status===204?null:r.json();});
+    });
+  }
+  /* forgot password and the reset link */
+  $("aforgot").addEventListener("click",function(){
+    var em=$("aemail").value.trim();
+    if(!em){$("amsg").textContent="Type your email first.";return;}
+    auth("recover",{email:em}).then(function(){$("amsg").textContent="If that email has an account, we sent a reset link.";}).catch(function(x){$("amsg").textContent=x.message;});
+  });
+  var rtoken="", hp=new URLSearchParams(location.hash.slice(1));
+  if(hp.get("access_token")&&hp.get("type")==="recovery"){rtoken=hp.get("access_token");history.replaceState(null,"",location.pathname+location.search);$("reset").hidden=false;}
+  else if(hp.get("error_description")){history.replaceState(null,"",location.pathname+location.search);$("amsg").textContent="That link has expired. Ask for a new one.";document.body.classList.add("showauth");}
+  $("rsave").addEventListener("click",function(){
+    var p=$("rpass").value;if(p.length<6){$("rmsg").textContent="Use at least 6 characters.";return;}
+    fetch(SUPABASE_URL+"/auth/v1/user",{method:"PUT",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+rtoken,"Content-Type":"application/json"},body:JSON.stringify({password:p})})
+      .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.msg||d.message||"Could not save.");});})
+      .then(function(){$("reset").hidden=true;$("rpass").value="";document.body.classList.add("showauth");$("amsg").textContent="Password updated. Please log in.";$("auth").scrollIntoView();})
+      .catch(function(x){$("rmsg").textContent=x.message;});
+  });
+  /* helpful votes */
+  var hmap={}, reported=[];
+  try{reported=JSON.parse(store("fr-rep")||"[]");}catch(e){}
+  function loadHelpful(){
+    if(!ready)return;
+    rpc("helpful_counts",{},!sess).then(function(d){hmap={};d.forEach(function(x){hmap[x.review_id]=x;});decorate();}).catch(function(){});
+  }
+  function myId(){return sess&&sess.user?sess.user.id:"";}
+  function decorate(){
+    var me=myId();
+    list.querySelectorAll(".rev[data-id]").forEach(function(d){
+      var id=d.dataset.id;if(!id)return;
+      var h=hmap[id]||{n:0,mine:false}, a=d.querySelector(".ra");
+      if(!a){a=document.createElement("div");a.className="ra";d.appendChild(a);}
+      var own=me&&d.dataset.u===me;
+      a.innerHTML='<button type="button" class="rb" data-a="help" aria-pressed="'+(!!h.mine)+'">\u{1F44D} Helpful'+(h.n?" ("+h.n+")":"")+'</button>'+
+        (own?'<button type="button" class="rb" data-a="edit">Edit</button><button type="button" class="rb" data-a="del">Delete</button>':
+          '<button type="button" class="rb" data-a="rep"'+(reported.indexOf(id)>-1?" disabled":"")+'>'+(reported.indexOf(id)>-1?"Reported":"Report")+'</button>');
+    });
+  }
+  var editing=null;
+  function rowOf(id){return rows.filter(function(r){return String(r.id)===String(id);})[0];}
+  list.addEventListener("click",function(e){
+    var b=e.target.closest(".rb");if(!b)return;
+    var d=b.closest(".rev"), id=d.dataset.id, a=b.dataset.a;
+    if(a==="help"){
+      if(!sess){flash("Log in to mark a review as helpful.");return;}
+      if(d.dataset.u===myId()){flash("You can't vote on your own review.");return;}
+      rpc("toggle_helpful",{rid:String(id)}).then(function(){loadHelpful();}).catch(function(){flash("Could not save your vote.");});
+    }else if(a==="rep"){
+      if(!confirm("Report this review as spam or abuse?"))return;
+      var go=function(t){return fetch(SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/reports",{method:"POST",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+(t||SUPABASE_KEY),"Content-Type":"application/json"},body:JSON.stringify({review_id:String(id)})});};
+      freshToken().catch(function(){return null;}).then(go).then(function(r){
+        if(r.ok||r.status===409){reported.push(id);store("fr-rep",JSON.stringify(reported));decorate();flash("Thanks, we will take a look.");}else flash("Could not send the report.");
+      }).catch(function(){flash("Could not send the report.");});
+    }else if(a==="del"){
+      if(!confirm("Delete your review? This can't be undone."))return;
+      tokenCall("reviews?id=eq."+encodeURIComponent(id),"DELETE",null,{"Prefer":"return=representation"}).then(function(x){
+        if(!x||!x.length)throw new Error("none");
+        rows=rows.filter(function(r){return String(r.id)!==String(id);});render();flash("Review deleted.");
+      }).catch(function(){flash("Could not delete the review.");});
+    }else if(a==="edit"){
+      var r=rowOf(id);if(!r)return;editing=r;
+      $("ecat").innerHTML=CATS.map(function(c){return '<option value="'+c.id+'"'+(c.id===r.category?" selected":"")+'>'+c.icon+" "+esc(c.label)+'</option>';}).join("");
+      $("escore").value=Number(r.score)||7;$("eval").textContent=fmt($("escore").value)+" / 10";
+      $("etext").value=r.text||"";$("emsg").textContent="";$("editrev").hidden=false;$("etext").focus();
+    }
+  });
+  $("escore").addEventListener("input",function(){$("eval").textContent=fmt(this.value)+" / 10";});
+  $("ecancel").addEventListener("click",function(){$("editrev").hidden=true;});
+  $("esave").addEventListener("click",function(){
+    if(!editing)return;var r=editing;
+    var body={score:Number($("escore").value),category:$("ecat").value,text:$("etext").value.trim()||null};
+    tokenCall("reviews?id=eq."+encodeURIComponent(r.id),"PATCH",body,{"Prefer":"return=representation"}).then(function(x){
+      if(!x||!x.length)throw new Error("none");
+      Object.assign(r,x[0]);$("editrev").hidden=true;render();flash("Review updated.");
+    }).catch(function(){$("emsg").textContent="Could not save your changes.";});
+  });
+  /* weekly / all-time leaderboard tabs */
+  document.querySelector(".lbtabs").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    lbMode=b.dataset.w;
+    this.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b));});
+    openBoard();
+  });
+  /* watchlist kept on the account */
+  function wlPull(){
+    tokenCall("watchlist?select=film_key","GET").then(function(d){
+      var remote=d.map(function(x){return x.film_key;}), local=watchList(), all=remote.slice();
+      local.forEach(function(k){if(all.indexOf(k)<0)all.push(k);});
+      store("fr-watch",JSON.stringify(all));apply();
+      var miss=local.filter(function(k){return remote.indexOf(k)<0;});
+      if(miss.length)tokenCall("watchlist","POST",miss.map(function(k){return {film_key:k};}),{"Prefer":"resolution=ignore-duplicates"}).catch(function(){});
+    }).catch(function(){});
+  }
+  function wlPush(k,adding){
+    (adding?tokenCall("watchlist","POST",{film_key:k},{"Prefer":"resolution=ignore-duplicates"}):tokenCall("watchlist?film_key=eq."+encodeURIComponent(k),"DELETE")).catch(function(){});
+  }
+  function wlClear(){tokenCall("watchlist?user_id=eq."+encodeURIComponent(myId()),"DELETE").catch(function(){});}
+  /* notifications: someone liked your review, or reviewed a film you reviewed */
+  function loadNotifs(){
+    if(!sess)return;
+    tokenCall("notifications?select=*&order=created_at.desc&limit=30","GET").then(function(d){
+      nfs=d;nfCount=d.filter(function(x){return !x.read;}).length;showLabel();
+    }).catch(function(){});
+  }
+  function ago(t){
+    var m=Math.max(1,Math.round((Date.now()-new Date(t))/60000));
+    return m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago";
+  }
+  function openNotifs(){
+    var box=$("nflist");
+    box.innerHTML=nfs.length?nfs.map(function(n){
+      var txt=n.kind==="helpful"?esc(n.actor)+" found your review of <b>"+esc(n.film)+"</b> helpful \u{1F44D}":esc(n.actor)+" also reviewed <b>"+esc(n.film)+"</b>";
+      return '<button type="button" class="nfi'+(n.read?"":" new")+'" data-k="n'+esc(norm(n.film))+'"><span>'+txt+'</span><small>'+ago(n.created_at)+'</small></button>';
+    }).join("")+'<p><button type="button" class="ghost" id="nfclear">Clear all</button></p>':"<p class=\"sm\">Nothing yet. You will see a message here when someone marks your review as helpful, or reviews a film you reviewed.</p>";
+    $("nf").hidden=false;
+    if(nfCount){
+      tokenCall("notifications?read=eq.false","PATCH",{read:true}).then(function(){
+        nfs.forEach(function(x){x.read=true;});nfCount=0;showLabel();
+      }).catch(function(){});
+    }
+  }
+  $("nfclose").addEventListener("click",function(){$("nf").hidden=true;});
+  $("nflist").addEventListener("click",function(e){
+    var c=e.target.closest("#nfclear");
+    if(c){tokenCall("notifications?id=gt.0","DELETE").then(function(){nfs=[];$("nf").hidden=true;}).catch(function(){});return;}
+    var b=e.target.closest(".nfi");if(!b)return;
+    $("nf").hidden=true;
+    if(cardOf(b.dataset.k))go_(b.dataset.k);else flash("That film is not in the list any more.");
+  });
+  setInterval(function(){if(sess&&!document.hidden)loadNotifs();},60000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)loadNotifs();});
+  /* find a film from what you remember (topic, scene, actor or name) */
+  var STOP="the and for with that this was who what when where which from his her has had are were film movie movies show series about into one man woman some there their they them then than have been very just like also not but".split(" ");
+  var dfound=[];
+  function tm(path){
+    return fetch("https://api.themoviedb.org/3/"+path+(path.indexOf("?")>-1?"&":"?")+"include_adult=false&api_key="+encodeURIComponent(TMDB_KEY))
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});
+  }
+  $("disc").addEventListener("submit",function(e){
+    e.preventDefault();
+    var q=$("dq").value.trim();if(q.length<2)return;
+    var words=q.toLowerCase().replace(/[^a-z0-9\s]/g," ").split(/\s+/).filter(function(w){return w.length>2&&STOP.indexOf(w)<0;});
+    $("dr").hidden=false;$("drgrid").innerHTML="";$("drmsg").textContent="Searching...";
+    var enc=encodeURIComponent, seen={}, found=[];
+    function add(x,mt,w){
+      mt=x.media_type||mt;if(mt!=="movie"&&mt!=="tv")return;
+      if(!x.poster_path)return;
+      var k=mt+x.id, o=seen[k];
+      if(o){o.w+=w;return;}
+      o=seen[k]={id:x.id,mt:mt,title:x.title||x.name,year:(x.release_date||x.first_air_date||"").slice(0,4),poster:"https://image.tmdb.org/t/p/w342"+x.poster_path,overview:x.overview||"",w:w,pop:x.popularity||0};
+      found.push(o);
+    }
+    var kwq=[q].concat(words.slice(0,3));
+    Promise.all([
+      tm("search/multi?query="+enc(q)).then(function(d){(d.results||[]).forEach(function(x){
+        if(x.media_type==="person")(x.known_for||[]).forEach(function(y){add(y,y.media_type,3);});else add(x,x.media_type,5);
+      });}).catch(function(){}),
+      Promise.all(kwq.map(function(t){return tm("search/keyword?query="+enc(t)).then(function(d){return (d.results||[]).slice(0,2).map(function(k){return k.id;});}).catch(function(){return [];});}))
+        .then(function(a){
+          var ids=[];a.forEach(function(g){g.forEach(function(i){if(ids.indexOf(i)<0)ids.push(i);});});
+          if(!ids.length)return;
+          var kw=ids.slice(0,6).join("|");
+          return Promise.all(["movie","tv"].map(function(m){return tm("discover/"+m+"?sort_by=popularity.desc&with_keywords="+enc(kw)).then(function(d){(d.results||[]).forEach(function(x){add(x,m,1);});}).catch(function(){});}));
+        })
+    ]).then(function(){
+      found.forEach(function(f){
+        var t=(f.title+" "+f.overview).toLowerCase();
+        words.forEach(function(w){if(t.indexOf(w)>-1)f.w+=2;});
+      });
+      found.sort(function(a,b){return b.w-a.w||b.pop-a.pop;});
+      dfound=found.slice(0,30);
+      $("drmsg").textContent=dfound.length?"Pick the film you were thinking of. Tap a poster to review it.":"No films found. Try different words, like a topic, an actor or part of the name (English works best).";
+      $("drgrid").innerHTML=dfound.map(function(f,i){
+        return '<button type="button" class="dt" data-i="'+i+'"><img loading="lazy" alt="" src="'+esc(f.poster)+'"><span>'+esc(f.title)+'</span><small>'+esc(f.year)+(f.mt==="tv"?" \u00b7 TV":"")+'</small></button>';
+      }).join("");
+    }).catch(function(){$("drmsg").textContent="Could not search right now. Please try again.";});
+  });
+  function renderDr(list,msg){
+    dfound=list;$("drmsg").textContent=msg;
+    $("drgrid").innerHTML=list.map(function(f,i){
+      return '<button type="button" class="dt" data-i="'+i+'"><img loading="lazy" alt="" src="'+esc(f.poster)+'"><span>'+esc(f.title)+'</span><small>'+esc(f.year)+(f.mt==="tv"?" \u00b7 TV":"")+'</small></button>';
+    }).join("");
+  }
+  /* AI search: Gemini suggests titles (Netlify Function), TMDB gives the posters */
+  $("aibtn").addEventListener("click",function(){
+    var q=$("dq").value.trim();
+    if(q.length<4){flash("Describe the film in a few words first.");return;}
+    if(!sess){flash("Log in to use AI search.");document.body.classList.add("showauth");$("auth").scrollIntoView({behavior:"smooth"});return;}
+    $("dr").hidden=false;$("drgrid").innerHTML="";$("drmsg").textContent="Asking AI...";
+    freshToken().then(function(t){
+      return fetch(/netlify\.app$/.test(location.hostname)?"/.netlify/functions/ai-find":"/api/ai-find",{method:"POST",headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({q:q})});
+    }).then(function(r){return r.json().then(function(d){return {s:r.status,d:d};});}).then(function(x){
+      if(x.s===429){$("drmsg").textContent="You have used your 10 AI searches for today. The normal Find button still works.";return;}
+      if(x.s===401){$("drmsg").textContent="Please log in again to use AI search.";return;}
+      if(x.s!==200||!x.d.results){$("drmsg").textContent="AI search is not available right now. Try the normal Find button.";return;}
+      return Promise.all(x.d.results.map(function(w){
+        return tm("search/multi?query="+encodeURIComponent(w.title)).then(function(d){
+          var c=(d.results||[]).filter(function(y){return (y.media_type==="movie"||y.media_type==="tv")&&y.poster_path;});
+          var hit=c.filter(function(y){return w.year&&(y.release_date||y.first_air_date||"").slice(0,4)===String(w.year);})[0]||c[0];
+          return hit?{id:hit.id,mt:hit.media_type,title:hit.title||hit.name,year:(hit.release_date||hit.first_air_date||"").slice(0,4),poster:"https://image.tmdb.org/t/p/w342"+hit.poster_path,overview:hit.overview||""}:null;
+        }).catch(function(){return null;});
+      })).then(function(a){
+        var seen={},out=[];a.forEach(function(f){if(f&&!seen[f.mt+f.id]){seen[f.mt+f.id]=1;out.push(f);}});
+        renderDr(out,out.length?"AI thinks it could be one of these. Tap the poster of the film you meant.":"AI could not find a match. Try describing it differently.");
+      });
+    }).catch(function(){$("drmsg").textContent="AI search is not available right now. Try the normal Find button.";});
+  });
+  $("drgrid").addEventListener("click",function(e){
+    var b=e.target.closest(".dt");if(!b)return;
+    var f=dfound[b.dataset.i];if(!f)return;
+    $("dr").hidden=true;
+    var g=groups.filter(function(x){return x.id&&String(x.id)===String(f.id);})[0];
+    if(g){go_(g.k);return;}
+    setPick(f);$("f").scrollIntoView({behavior:"smooth"});
+  });
+  $("drclose").addEventListener("click",function(){$("dr").hidden=true;});
+  /* new release notification */
+  (function(){
+    if(!S.notif)return;
+    var tt=$("toast"), today=new Date().toISOString().slice(0,10);
+    function seen(){try{var v=JSON.parse(store("fr-seen")||"[]");return Array.isArray(v)?v:[];}catch(e){return [];}}
+    fetch("https://api.themoviedb.org/3/movie/now_playing?api_key="+encodeURIComponent(TMDB_KEY))
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(d){
+        var done=seen();
+        var m=(d.results||[]).filter(function(x){return x.release_date&&x.release_date<=today&&x.poster_path&&done.indexOf(x.id)<0;})
+          .sort(function(a,b){return a.release_date<b.release_date?1:-1;})[0];
+        if(!m)return;
+        tt.innerHTML='<img alt="" src="https://image.tmdb.org/t/p/w92'+m.poster_path+'"><div><b>New release</b><span>'+esc(m.title)+' is now in cinemas.</span></div>'+
+          '<a class="trail" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(m.title+" trailer")+'">Trailer</a>'+
+          '<button type="button" aria-label="Dismiss">&times;</button>';
+        tt.hidden=false;
+        getTrailer(m.id,"movie").then(function(v){if(v)tt.querySelector(".trail").href="https://www.youtube.com/watch?v="+v;});
+        tt.querySelector("button").addEventListener("click",function(){
+          tt.hidden=true;var a=seen();a.push(m.id);store("fr-seen",JSON.stringify(a.slice(-50)));
+        });
+      }).catch(function(){});
+  })();
+  loadRows();
+  loadLinks();
+  loadBoard().catch(function(){});
+  loadHelpful();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Admin - Watch links</title>
+<style>
+body{margin:0 auto;max-width:720px;padding:24px 16px;background:#08090a;color:#fff;font-family:"Segoe UI",sans-serif}
+input{font:inherit;width:100%;box-sizing:border-box;padding:10px;margin:6px 0;border:0;border-radius:10px;background:#22252a;color:#fff}
+button{font:inherit;font-weight:700;padding:8px 20px;border:0;border-radius:999px;background:#95FF50;color:#081200;cursor:pointer}
+.row{background:#16181a;border-radius:14px;padding:12px;margin:12px 0}
+#msg{color:#95FF50;position:sticky;top:0;background:#08090a;padding:6px 0}
+</style></head><body>
+<h1>Watch links</h1><p id="msg" role="status"></p>
+<form id="login"><input id="email" type="email" placeholder="Admin email" required><input id="pass" type="password" placeholder="Password" required><button>Log in</button></form>
+<p><button id="backup" type="button" hidden>Download backup</button></p>
+<h2 id="repH" hidden>Reported reviews</h2><div id="reps"></div>
+<div id="list"></div>
+<h2 id="rh" hidden>All reviews</h2><div id="revs"></div>
+<script>
+var URL_="https://vwvfltmsxquphopopokc.supabase.co", KEY="sb_publishable_vp0f_Gfik5b9xtmCOFpZBw_p4mce15w", token="";
+var OK=/^https:\/\/(www\.)?(netflix\.com|primevideo\.com|disneyplus\.com|tv\.apple\.com|hotstar\.com)\//;
+var $=function(id){return document.getElementById(id)};
+function say(t){$("msg").textContent=t;}
+function call(path,method,body,extra){
+  var h={apikey:KEY,"Content-Type":"application/json"};
+  if(token&&path.indexOf("/rest/v1/reviews")!==0)h.Authorization="Bearer "+token;
+  for(var k in extra)h[k]=extra[k];
+  return fetch(URL_+path,{method:method||"GET",headers:h,body:body&&JSON.stringify(body)}).then(function(r){
+    if(!r.ok)return r.text().then(function(t){throw new Error(path.split("?")[0]+" "+r.status+" "+t.slice(0,200));});return r.text().then(function(t){return t?JSON.parse(t):null;});
+  });
+}
+function row(k,name,url){
+  var d=document.createElement("div");d.className="row";
+  var b=document.createElement("b");b.textContent=name;
+  var i=document.createElement("input");i.type="url";i.value=url;i.placeholder="Official film link (empty = still not updated)";
+  var s=document.createElement("button");s.textContent="Save";
+  s.onclick=function(){
+    var v=i.value.trim();
+    if(v&&!OK.test(v)){say("Only Netflix, Prime Video, Disney+, Apple TV or Hotstar links.");return;}
+    var p=v?call("/rest/v1/watch_links","POST",{film_key:k,url:v},{Prefer:"resolution=merge-duplicates"})
+           :call("/rest/v1/watch_links?film_key=eq."+encodeURIComponent(k),"DELETE");
+    p.then(function(){say("Saved: "+name);}).catch(function(){say("Could not save. Log in again.");});
+  };
+  d.append(b,i,s);$("list").appendChild(d);
+}
+function report(id,n,f){
+  var d=document.createElement("div");d.className="row";
+  var p=document.createElement("p");p.textContent=n+" report"+(n>1?"s":"")+": "+(f?f.film+" | "+(f.author||"Anonymous")+" | "+f.score+"/10 | "+(f.text||""):"Review "+id+" (already deleted)");
+  var del=document.createElement("button");del.textContent="Delete review";
+  var dis=document.createElement("button");dis.textContent="Dismiss";dis.style.marginLeft="8px";dis.style.background="#444";dis.style.color="#fff";
+  var clear=function(){return call("/rest/v1/reports?review_id=eq."+encodeURIComponent(id),"DELETE");};
+  dis.onclick=function(){clear().then(function(){d.remove();say("Report dismissed.");}).catch(function(e){say("Failed: "+e.message);});};
+  del.onclick=function(){
+    if(!f||!confirm("Delete this review?"))return;
+    call("/rest/v1/rpc/delete_review","POST",{rid:String(id)}).then(clear).then(function(){d.remove();say("Review deleted.");}).catch(function(e){say("Failed: "+e.message);});
+  };
+  d.append(p);if(f)d.append(del);d.append(dis);$("reps").appendChild(d);
+}
+function review(f){
+  var d=document.createElement("div");d.className="row";
+  var p=document.createElement("p");p.textContent=f.film+" | "+(f.author||"Anonymous")+" | "+f.score+"/10 | "+(f.text||"");
+  var b=document.createElement("button");b.textContent="Delete";
+  b.onclick=function(){
+    if(!confirm("Delete this review by "+(f.author||"Anonymous")+"?"))return;
+    call("/rest/v1/rpc/delete_review","POST",{rid:String(f.id)})
+      .then(function(n){if(!n)throw new Error("Nothing was deleted");d.remove();say("Review deleted.");})
+      .catch(function(e){say("Failed: "+e.message);});
+  };
+  d.append(p,b);$("revs").appendChild(d);
+}
+$("login").onsubmit=function(e){
+  e.preventDefault();say("Logging in...");
+  call("/auth/v1/token?grant_type=password","POST",{email:$("email").value,password:$("pass").value})
+    .then(function(a){token=a.access_token;return Promise.all([call("/rest/v1/reviews?select=*&order=created_at.desc&limit=1000"),call("/rest/v1/watch_links?select=film_key,url&limit=1000")]);})
+    .then(function(r){
+      var links={},seen={};r[1].forEach(function(x){links[x.film_key]=x.url;});
+      r[0].forEach(function(f){
+        var k="n"+String(f.film||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+        if(!seen[k]){seen[k]=1;row(k,f.film+(f.year?" ("+f.year+")":""),links[k]||"");}
+      });
+      r[0].forEach(review);
+      call("/rest/v1/reports?select=review_id&limit=1000").then(function(rp){
+        var c={};rp.forEach(function(x){c[x.review_id]=(c[x.review_id]||0)+1;});
+        var ids=Object.keys(c);$("repH").hidden=false;
+        if(!ids.length){$("reps").textContent="No reports.";return;}
+        ids.sort(function(a,b){return c[b]-c[a];}).forEach(function(id){report(id,c[id],r[0].filter(function(f){return String(f.id)===id;})[0]);});
+      }).catch(function(){$("reps").textContent="Could not load reports. Run v2.sql first.";$("repH").hidden=false;});
+      $("login").hidden=true;$("rh").hidden=false;$("backup").hidden=false;say("Logged in.");
+      $("backup").onclick=function(){
+        var l=document.createElement("a");
+        l.href=URL.createObjectURL(new Blob([JSON.stringify(r[0],null,2)],{type:"application/json"}));
+        l.download="reviews-backup.json";l.click();
+      };
+    }).catch(function(e){token="";say("Failed: "+e.message);});
+};
+</script></body></html>
